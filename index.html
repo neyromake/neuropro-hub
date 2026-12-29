@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ru" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#100D0B">
+<title>Нейрокомьюнити ПРО — Зеркало без VPN</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+
+:root {
+  color-scheme: dark;
+  --ground: #100D0B;
+  --card: #1B1613;
+  --card-hi: #241D18;
+  --text: #F8EEE0;
+  --quiet: #C9B8A4;
+  --faint: #96846F;
+  --gold: #E6A94C;
+  --gold-hi: #FFD08A;
+  --amber: #F7B45E;
+  --tang: #FF8E45;
+  --line: rgba(248, 238, 224, .12);
+  --line-strong: rgba(230, 169, 76, .38);
+  --sans: Pretendard, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --serif: Hahmlet, "Bodoni Moda", Georgia, "Times New Roman", serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--sans);
+  color: var(--text);
+  background:
+    radial-gradient(900px 520px at 82% -8%, rgba(230, 169, 76, .18), transparent 62%),
+    radial-gradient(720px 460px at 6% 108%, rgba(255, 142, 69, .10), transparent 60%),
+    linear-gradient(180deg, #14100D 0%, var(--ground) 55%, #0B0908 100%);
+  background-attachment: fixed;
+  line-height: 1.5;
+}
+
+.wrap {
+  width: min(1080px, 100%);
+  margin: 0 auto;
+  padding: clamp(18px, 4vw, 40px) clamp(16px, 4vw, 32px) 28px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--quiet);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--gold-hi);
+  font-weight: 700;
+}
+
+.brand-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 4px rgba(230, 169, 76, .15), 0 0 18px rgba(230, 169, 76, .7);
+}
+
+.hero { padding: clamp(28px, 6vw, 54px) 0 clamp(22px, 4vw, 34px); }
+
+.kicker {
+  margin: 0 0 12px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+h1 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 800;
+  font-size: clamp(36px, 7.4vw, 74px);
+  line-height: 1.02;
+  letter-spacing: -.01em;
+}
+
+h1 .accent {
+  background: linear-gradient(100deg, var(--gold-hi), var(--tang));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.lead {
+  margin: 18px 0 0;
+  max-width: 620px;
+  font-size: clamp(15px, 2.2vw, 18px);
+  color: var(--quiet);
+}
+
+.badge-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(27, 22, 19, .7);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .06em;
+  color: var(--quiet);
+}
+
+.badge strong { color: var(--text); font-weight: 600; }
+
+.cards {
+  display: grid;
+  gap: 14px;
+  padding-bottom: 22px;
+}
+
+.card {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: clamp(14px, 2.4vw, 24px);
+  padding: clamp(18px, 3vw, 28px) clamp(18px, 3vw, 30px);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: linear-gradient(135deg, var(--card-hi) 0%, var(--card) 58%);
+  color: inherit;
+  text-decoration: none;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .38);
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+
+.card:hover, .card:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--line-strong);
+  box-shadow: 0 22px 52px rgba(0, 0, 0, .5), 0 0 0 4px rgba(230, 169, 76, .08);
+  outline: none;
+}
+
+.card:active { transform: translateY(0); }
+
+.card-ico {
+  display: grid;
+  place-items: center;
+  width: clamp(56px, 8vw, 76px);
+  height: clamp(56px, 8vw, 76px);
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(circle at 30% 25%, rgba(255, 208, 138, .24), transparent 65%),
+    #120F0D;
+  font-size: clamp(28px, 4.4vw, 38px);
+  line-height: 1;
+}
+
+.card-body { min-width: 0; }
+
+.card-num {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .18em;
+  color: var(--faint);
+  text-transform: uppercase;
+}
+
+.card-title {
+  margin: 4px 0 6px;
+  font-family: var(--serif);
+  font-weight: 800;
+  font-size: clamp(21px, 3.2vw, 30px);
+  line-height: 1.1;
+}
+
+.card-desc {
+  margin: 0;
+  font-size: clamp(13px, 1.8vw, 15px);
+  color: var(--quiet);
+  max-width: 56ch;
+}
+
+.card-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: .05em;
+  color: var(--gold-hi);
+  white-space: nowrap;
+}
+
+.card-arrow {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  font-size: 16px;
+  transition: transform .18s ease, background .18s ease;
+}
+
+.card:hover .card-arrow, .card:focus-visible .card-arrow {
+  transform: translateX(3px);
+  background: rgba(230, 169, 76, .14);
+}
+
+.foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .08em;
+  color: var(--faint);
+}
+
+.foot a { color: var(--quiet); text-decoration: none; }
+.foot a:hover { color: var(--gold-hi); }
+
+@media (max-width: 560px) {
+  .card { grid-template-columns: auto 1fr; }
+  .card-go { grid-column: 1 / -1; justify-content: flex-end; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <span class="brand"><span class="brand-dot" aria-hidden="true"></span>Нейрокомьюнити ПРО</span>
+    <span>pro.neyroautomation.com</span>
+  </header>
+
+  <section class="hero">
+    <p class="kicker">Зеркало клуба · открывается без VPN</p>
+    <h1>Три мини-приложения<br><span class="accent">Нейрокомьюнити ПРО</span></h1>
+    <p class="lead">Плеер Чебурашки, библиотека гайдов и лидерборд клуба — в одном месте, с любой точки мира и без установки.</p>
+    <div class="badge-row">
+      <span class="badge"><strong>Зеркало без VPN</strong></span>
+      <span class="badge">Без входа и пароля</span>
+      <span class="badge">Работает на телефоне и компьютере</span>
+    </div>
+  </section>
+
+  <main class="cards">
+
+    <a class="card" href="./player/">
+      <span class="card-ico" aria-hidden="true">🎧</span>
+      <span class="card-body">
+        <span class="card-num">01 · Аудио</span>
+        <span class="card-title" style="display:block">🎧 Плеер Чебурашки</span>
+        <span class="card-desc" style="display:block">Брифинги «Запад → РФ», воскресные подкасты и песенки дня. Слушайте онлайн, читайте тексты песен и тезисы выпусков.</span>
+      </span>
+      <span class="card-go">Открыть <span class="card-arrow" aria-hidden="true">→</span></span>
+    </a>
+
+    <a class="card" href="./library/">
+      <span class="card-ico" aria-hidden="true">📚</span>
+      <span class="card-body">
+        <span class="card-num">02 · Гайды</span>
+        <span class="card-title" style="display:block">📚 Библиотека гайдов</span>
+        <span class="card-desc" style="display:block">PDF-гайды клуба: «Бесплатный ИИ-стек конца 2026» и следующие выпуски. Читайте страницы и открывайте все ссылки в один тап.</span>
+      </span>
+      <span class="card-go">Открыть <span class="card-arrow" aria-hidden="true">→</span></span>
+    </a>
+
+    <a class="card" href="./leaderboard/">
+      <span class="card-ico" aria-hidden="true">🏆</span>
+      <span class="card-body">
+        <span class="card-num">03 · Зал славы</span>
+        <span class="card-title" style="display:block">🏆 Лидерборд ПРО</span>
+        <span class="card-desc" style="display:block">Зал славы клуба: почётные дипломы, редкие ачивки и призы событий. Следите за рейтингом сезона.</span>
+      </span>
+      <span class="card-go">Открыть <span class="card-arrow" aria-hidden="true">→</span></span>
+    </a>
+
+  </main>
+
+  <footer class="foot">
+    <span>Зеркало без VPN · работает без входа</span>
+    <span>© Нейрокомьюнити ПРО · <a href="https://neyrohub.com/">neyrohub.com</a></span>
+  </footer>
+
+</div>
+</body>
+</html>

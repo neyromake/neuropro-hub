@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="ru" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0D0F13">
+<title>🏆 Лидерборд ПРО</title>
+<style>
+/*
+  ОБЛИК: «Зал славы клуба» — ночной графит с тёплым золотом.
+  Три вещи, которыми могла бы быть страница: 1) витрина наград под стеклом;
+  2) табло турнира; 3) клубная доска почёта в тёмном холле. Выбрана доска почёта:
+  графитовый фон #0D0F13, карточки #161A21, золото #E6C677 / #F6DC9B,
+  у ярусных наград свои оттенки — золото (диплом), лёд (редкая), тёплый
+  рубин (событие). Заголовки — Hahmlet, текст — Pretendard, цифры — JetBrains Mono.
+  Страница статичная: без бэкенда, без внешних шрифтов и картинок, все данные — внизу скрипта.
+*/
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+:root {
+  color-scheme: dark;
+  --ground: #0D0F13;
+  --card: #161A21;
+  --card-hi: #1D222B;
+  --fill: #242A36;
+  --gold: #E6C677;
+  --gold-hi: #F6DC9B;
+  --gold-deep: #B38D45;
+  --on-gold: #1B1407;
+  --text: #F5EFE3;
+  --quiet: #C9C0AE;
+  --faint: #9E9585;
+  --line: rgba(245, 239, 227, .11);
+  --line-strong: rgba(230, 198, 119, .3);
+  --shadow: 0 18px 44px rgba(0, 0, 0, .5);
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(820px 460px at 84% -140px, rgba(230, 198, 119, .17), transparent 68%),
+    radial-gradient(620px 440px at -12% 2%, rgba(179, 141, 69, .12), transparent 62%),
+    var(--ground);
+  color: var(--text);
+  font-family: Pretendard, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.45;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+  font-variant-numeric: tabular-nums;
+}
+body.no-scroll { overflow: hidden; }
+button { border: 0; background: none; padding: 0; cursor: pointer; color: inherit; font: inherit; text-align: inherit; }
+a { color: inherit; }
+img { display: block; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2.5px solid var(--gold); outline-offset: 2px; border-radius: 10px; }
+::selection { background: var(--gold); color: var(--on-gold); }
+
+.wrap {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: calc(20px + env(safe-area-inset-top)) 14px calc(26px + env(safe-area-inset-bottom));
+  min-width: 0;
+}
+
+/* ── Шапка ─────────────────────────────────────────────── */
+.hero { padding: 4px 2px 2px; }
+.title {
+  margin: 0;
+  font-family: Hahmlet, "Bodoni Moda", Georgia, "Times New Roman", serif;
+  font-weight: 800;
+  font-size: 30px;
+  line-height: 1.1;
+  letter-spacing: -.01em;
+  color: var(--gold-hi);
+  text-wrap: balance;
+}
+.subtitle {
+  margin: 8px 0 0;
+  font-family: Hahmlet, Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--quiet);
+}
+.stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.stat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  background: rgba(22, 26, 33, .8);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--quiet);
+  white-space: nowrap;
+}
+.stat-v {
+  font-family: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-weight: 700;
+  font-size: 13.5px;
+  color: var(--gold-hi);
+}
+
+/* ── Панели-секции ─────────────────────────────────────── */
+.panel {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(28, 33, 42, .84), rgba(19, 23, 29, .9));
+  border: 1px solid var(--line);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .28);
+  min-width: 0;
+}
+.sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 10px;
+  flex-wrap: wrap;
+}
+.sec-title {
+  margin: 0;
+  font-family: Hahmlet, "Bodoni Moda", Georgia, serif;
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1.2;
+  color: var(--text);
+}
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(230, 198, 119, .42);
+  background: rgba(230, 198, 119, .07);
+  color: var(--gold);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* ── Ярусы наград ──────────────────────────────────────── */
+.tier-legendary { color: #F1D287; border-color: rgba(241, 210, 135, .5); background: rgba(241, 210, 135, .14); }
+.tier-rare      { color: #8FD8F5; border-color: rgba(143, 216, 245, .5); background: rgba(143, 216, 245, .14); }
+.tier-event     { color: #F0A896; border-color: rgba(240, 168, 150, .5); background: rgba(240, 168, 150, .14); }
+.tier-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  white-space: nowrap;
+}
+.tier-badge.static { font-size: 13px; padding: 6px 12px; }
+
+/* ── Рейтинг «Топ участников» ──────────────────────────── */
+.board { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.row {
+  border-radius: 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  min-width: 0;
+}
+.row.top1 {
+  border-color: rgba(230, 198, 119, .42);
+  background: linear-gradient(135deg, rgba(230, 198, 119, .13), rgba(22, 26, 33, .95) 58%);
+}
+.row.top2 { border-color: rgba(190, 204, 220, .26); }
+.row.top3 { border-color: rgba(227, 151, 122, .26); }
+.row-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 12px 12px 8px;
+  transition: background .15s ease;
+}
+.row-btn:active { background: rgba(245, 239, 227, .05); }
+.rank {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--fill);
+  color: var(--gold-hi);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-weight: 800;
+  font-size: 18px;
+  line-height: 1;
+}
+.rank.r1 { background: linear-gradient(145deg, #F6DC9B, #B98D3C); color: #1B1407; }
+.rank.r2 { background: linear-gradient(145deg, #DDE3EA, #8A94A0); color: #12161B; }
+.rank.r3 { background: linear-gradient(145deg, #E5B08A, #9A6238); color: #1B1209; }
+.row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.row-top { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.row-name { font-weight: 700; font-size: 17px; line-height: 1.25; color: var(--text); }
+.row-handle { font-size: 13px; font-weight: 600; color: var(--gold); }
+.row-award { font-size: 13.5px; font-weight: 600; line-height: 1.3; color: var(--gold-hi); }
+.row-reason { font-size: 13px; line-height: 1.42; color: var(--quiet); }
+.rz-label { color: var(--faint); font-weight: 600; }
+.rz-q { font-style: italic; }
+.row-pts { flex: none; text-align: right; padding-top: 2px; }
+.row-pts b {
+  display: block;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--gold-hi);
+}
+.row-pts small { display: block; margin-top: 3px; font-size: 10.5px; color: var(--faint); }
+.row-foot {
+  display: flex;
+  align-items: center;
+  gap: 4px 10px;
+  flex-wrap: wrap;
+  padding: 0 12px 6px 62px;
+  min-width: 0;
+}
+.row-count { font-size: 12px; color: var(--faint); }
+
+/* ── Ссылки на источник и копирование ──────────────────── */
+.src-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 2px;
+  color: var(--gold);
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: rgba(230, 198, 119, .5);
+  text-underline-offset: 3px;
+}
+.src-link:active { color: var(--gold-hi); }
+.src-note {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 12.5px;
+  font-style: italic;
+  color: var(--faint);
+}
+.copy-mini {
+  margin-left: auto;
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 12px;
+  color: var(--gold);
+  font-size: 17px;
+  line-height: 1;
+}
+.copy-mini:active { background: rgba(230, 198, 119, .14); }
+
+/* ── Чипы-фильтры ──────────────────────────────────────── */
+.chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  min-width: 0;
+  margin: 12px -2px 0;
+  padding: 2px 2px 4px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  transition: transform .12s ease, background .15s ease, color .15s ease;
+}
+.chip:active { transform: scale(.96); }
+.chip[aria-pressed="true"] {
+  background: linear-gradient(180deg, #F3D58F, #C9A154);
+  border-color: transparent;
+  color: var(--on-gold);
+}
+.chip-cnt {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(245, 239, 227, .1);
+  color: var(--quiet);
+}
+.chip[aria-pressed="true"] .chip-cnt { background: rgba(27, 20, 7, .16); color: var(--on-gold); }
+
+/* ── Галерея наград ────────────────────────────────────── */
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.award {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.award.tier-legendary { border-color: rgba(230, 198, 119, .34); background: var(--card); }
+.award.tier-rare { border-color: rgba(143, 216, 245, .26); background: var(--card); }
+.award.tier-event { border-color: rgba(240, 168, 150, .26); background: var(--card); }
+.award-open {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 44px;
+  text-align: left;
+  transition: transform .12s ease;
+}
+.award-open:active { transform: scale(.985); }
+.award-art { position: relative; display: block; background: #0A0C10; aspect-ratio: 4 / 5; overflow: hidden; }
+.award-art img { width: 100%; height: 100%; object-fit: cover; }
+.award-art .tier-badge {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  background: rgba(11, 13, 17, .86);
+  border-color: currentColor;
+  font-size: 11px;
+  padding: 4px 8px;
+}
+.award-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 10px 8px;
+  min-width: 0;
+}
+.award-name { font-weight: 700; font-size: 15px; line-height: 1.2; color: var(--text); }
+.award-handle { font-size: 12px; font-weight: 600; color: var(--gold); line-height: 1.2; }
+.award-nom {
+  font-family: Hahmlet, "Bodoni Moda", Georgia, serif;
+  font-weight: 700;
+  font-size: 14.5px;
+  line-height: 1.24;
+  color: var(--text);
+}
+.award-reason { font-size: 12.5px; line-height: 1.4; color: var(--quiet); }
+.award-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 3px;
+  flex-wrap: wrap;
+}
+.pts {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gold-hi);
+  white-space: nowrap;
+}
+.award-date { font-size: 12px; color: var(--faint); white-space: nowrap; }
+.award-src {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px 4px;
+  margin-top: auto;
+  min-width: 0;
+}
+.award-src .src-link { font-size: 12.5px; }
+.empty { margin: 14px 0 2px; font-size: 14px; color: var(--quiet); }
+
+/* ── Стартовое состояние сезона (наград пока нет) ──────── */
+.open-state {
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+  padding: 22px 16px 24px;
+  border-color: rgba(230, 198, 119, .24);
+  background:
+    radial-gradient(440px 260px at 50% -80px, rgba(230, 198, 119, .16), transparent 70%),
+    linear-gradient(180deg, rgba(28, 33, 42, .9), rgba(19, 23, 29, .94));
+}
+.season-plaque {
+  display: inline-block;
+  max-width: 100%;
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(230, 198, 119, .5);
+  background: linear-gradient(180deg, rgba(230, 198, 119, .2), rgba(230, 198, 119, .06));
+  box-shadow: inset 0 1px 0 rgba(246, 220, 155, .28), 0 8px 20px rgba(0, 0, 0, .25);
+  color: var(--gold-hi);
+  font-family: Hahmlet, "Bodoni Moda", Georgia, "Times New Roman", serif;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: .01em;
+}
+.podium {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+  width: 168px;
+  height: 86px;
+  margin: 20px auto 0;
+  padding-bottom: 3px;
+  border-bottom: 1px solid rgba(230, 198, 119, .28);
+}
+.podium-step {
+  flex: 1 1 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 7px;
+  border-radius: 12px 12px 5px 5px;
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-weight: 800;
+  font-size: 14px;
+  line-height: 1;
+}
+.podium-step.p1 {
+  height: 66px;
+  color: var(--gold-hi);
+  border-color: rgba(230, 198, 119, .52);
+  background: linear-gradient(180deg, rgba(246, 220, 155, .34), rgba(230, 198, 119, .06));
+}
+.podium-step.p2 {
+  height: 48px;
+  color: #DDE3EA;
+  border-color: rgba(210, 220, 232, .36);
+  background: linear-gradient(180deg, rgba(210, 220, 232, .24), rgba(210, 220, 232, .04));
+}
+.podium-step.p3 {
+  height: 34px;
+  color: #E5B08A;
+  border-color: rgba(229, 176, 138, .34);
+  background: linear-gradient(180deg, rgba(229, 176, 138, .22), rgba(229, 176, 138, .04));
+}
+.open-title {
+  margin: 16px 0 0;
+  font-family: Hahmlet, "Bodoni Moda", Georgia, serif;
+  font-weight: 800;
+  font-size: 23px;
+  line-height: 1.18;
+  color: var(--gold-hi);
+  text-wrap: balance;
+}
+.open-lead {
+  margin: 8px auto 0;
+  max-width: 48ch;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--quiet);
+  text-wrap: pretty;
+}
+.open-lead strong { color: var(--text); font-weight: 600; }
+
+/* ── Сноска «Как считаем очки» ─────────────────────────── */
+.rules-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.rules-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(245, 239, 227, .035);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--quiet);
+  min-width: 0;
+}
+.rule-name { flex: 1; min-width: 0; color: var(--text); font-weight: 600; }
+.rule-key {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--gold);
+  background: rgba(230, 198, 119, .1);
+  border-radius: 6px;
+  padding: 2px 6px;
+  flex: none;
+}
+.rule-pts {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 14px;
+  color: var(--gold-hi);
+  flex: none;
+  min-width: 38px;
+  text-align: right;
+}
+.fine { margin: 10px 0 0; font-size: 12px; line-height: 1.45; font-style: italic; color: var(--faint); }
+
+.foot { margin-top: 18px; padding: 0 6px; }
+.foot p { margin: 0; font-size: 12.5px; line-height: 1.5; text-align: center; color: var(--faint); }
+
+/* ── Полноэкранная шторка награды ──────────────────────── */
+.sheet { position: fixed; inset: 0; z-index: 70; display: flex; align-items: flex-end; justify-content: center; }
+.sheet-backdrop { position: absolute; inset: 0; background: rgba(4, 5, 7, .76); }
+.sheet-panel {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100vh;
+  max-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: linear-gradient(180deg, #1A1F28 0%, #101318 58%);
+  border-top: 1px solid var(--line-strong);
+  box-shadow: var(--shadow);
+  animation: sheetIn .24s cubic-bezier(.2, .8, .2, 1) both;
+}
+@keyframes sheetIn {
+  from { transform: translateY(28px); opacity: .55; }
+  to { transform: none; opacity: 1; }
+}
+.sheet-grip {
+  position: absolute;
+  top: calc(8px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  width: 44px;
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(245, 239, 227, .55);
+  z-index: 4;
+  pointer-events: none;
+}
+.sheet-close {
+  position: absolute;
+  top: calc(10px + env(safe-area-inset-top));
+  right: 12px;
+  z-index: 5;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 25px;
+  line-height: 1;
+  color: var(--text);
+  background: rgba(10, 12, 16, .82);
+  border: 1px solid var(--line-strong);
+}
+.sheet-close:active { background: rgba(30, 34, 42, .95); }
+.sheet-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+.sheet-art { margin: 0; background: #0A0C10; }
+.sheet-art img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  max-height: 54vh;
+  max-height: 54dvh;
+  object-fit: contain;
+  background: #0A0C10;
+}
+.sheet-body { padding: 16px 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+.sheet-tags { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sheet-date {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 12.5px;
+  color: var(--faint);
+}
+.sheet-nom {
+  margin: 0;
+  font-family: Hahmlet, "Bodoni Moda", Georgia, serif;
+  font-weight: 800;
+  font-size: 27px;
+  line-height: 1.14;
+  letter-spacing: -.005em;
+  color: var(--gold-hi);
+  text-wrap: balance;
+}
+.sheet-who { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sheet-name { font-size: 19px; font-weight: 700; color: var(--text); }
+.handle-chip {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--gold);
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(230, 198, 119, .36);
+  background: rgba(230, 198, 119, .08);
+}
+.sheet-title { margin: -4px 0 0; font-size: 13.5px; color: var(--quiet); }
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 2px; }
+.fact { min-width: 0; padding: 9px 10px; border-radius: 14px; background: rgba(245, 239, 227, .045); border: 1px solid var(--line); }
+.fact-k { display: block; font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--faint); }
+.fact-v { display: block; margin-top: 3px; font-size: 13.5px; font-weight: 700; line-height: 1.25; color: var(--text); overflow-wrap: anywhere; }
+.fact-v.gold { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 15px; color: var(--gold-hi); }
+.block { padding-top: 12px; border-top: 1px solid var(--line); }
+.block-h {
+  margin: 0 0 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.sheet-reason { margin: 0; font-size: 18px; line-height: 1.45; font-weight: 500; color: var(--text); }
+.src-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.src-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: rgba(230, 198, 119, .14);
+  border: 1px solid rgba(230, 198, 119, .5);
+  color: var(--gold-hi);
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+}
+.src-btn:active { background: rgba(230, 198, 119, .24); }
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card-hi);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.btn-ghost:active { background: var(--fill); }
+.src-desc { margin: 8px 0 0; font-size: 13px; line-height: 1.45; color: var(--quiet); }
+.src-desc.muted { font-style: italic; color: var(--faint); }
+.sheet-foot {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: rgba(14, 17, 22, .94);
+}
+.btn-gold {
+  width: 100%;
+  min-height: 50px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(180deg, #F3D58F, #C19A4E);
+  color: var(--on-gold);
+  font-weight: 800;
+  font-size: 15.5px;
+  letter-spacing: .01em;
+  text-align: center;
+  box-shadow: 0 10px 24px rgba(230, 198, 119, .18);
+  transition: transform .12s ease, filter .15s ease;
+}
+.btn-gold:active { transform: scale(.985); filter: brightness(.96); }
+
+/* ── Шторка ручного копирования ────────────────────────── */
+.copy-panel { max-width: 560px; height: auto; max-height: 88vh; max-height: 88dvh; border-radius: 24px 24px 0 0; animation-name: sheetIn; }
+.copy-body {
+  padding: 18px 16px calc(16px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  min-height: 0;
+}
+.copy-title { margin: 0; font-family: Hahmlet, Georgia, serif; font-size: 20px; color: var(--gold-hi); }
+.copy-hint { margin: 0; font-size: 13.5px; color: var(--quiet); }
+.copy-text {
+  margin: 0;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--fill);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* ── Тост ──────────────────────────────────────────────── */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 95;
+  max-width: calc(100vw - 28px);
+  padding: 11px 16px;
+  border-radius: 999px;
+  background: #F1D68F;
+  color: #1B1407;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .45);
+}
+
+/* ── Широкий экран ─────────────────────────────────────── */
+@media (min-width: 700px) {
+  .wrap { padding: calc(28px + env(safe-area-inset-top)) 24px calc(32px + env(safe-area-inset-bottom)); }
+  .title { font-size: 36px; }
+  .subtitle { font-size: 16px; }
+  .panel { padding: 18px; }
+  .open-state { padding: 28px 20px 30px; }
+  .open-title { font-size: 27px; }
+  .open-lead { font-size: 15.5px; }
+  .gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .sheet { align-items: center; padding: 22px; }
+  .sheet-panel { height: auto; max-height: min(92vh, 940px); border-radius: 24px; border: 1px solid var(--line-strong); }
+  .sheet-foot { border-radius: 0 0 24px 24px; padding-bottom: 14px; }
+  .sheet-grip { display: none; }
+  .sheet-close { top: 12px; right: 12px; }
+  .copy-panel { border-radius: 24px; }
+  .copy-body { padding-bottom: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet-panel, .copy-panel { animation: none; }
+  .chip, .award-open, .btn-gold, .row-btn { transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <h1 class="title">🏆 Лидерборд ПРО</h1>
+    <p class="subtitle">Зал славы участников · Нейрокомьюнити ПРО</p>
+    <div class="stats" aria-label="Сводка сезона">
+      <span class="stat"><span class="stat-k">Участников:</span> <b class="stat-v" id="stat-members">0</b></span>
+      <span class="stat"><span class="stat-k">Наград:</span> <b class="stat-v" id="stat-awards">0</b></span>
+      <span class="stat"><span class="stat-k">Очков:</span> <b class="stat-v" id="stat-points">0</b></span>
+      <span class="stat"><span class="stat-k">Сезон:</span> <b class="stat-v" id="stat-season">Дек 2026</b></span>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel open-state" id="open-state" aria-labelledby="open-title">
+      <p class="season-plaque">Сезон открыт · 29 декабря 2026</p>
+      <div class="podium" aria-hidden="true">
+        <span class="podium-step p2">2</span>
+        <span class="podium-step p1">1</span>
+        <span class="podium-step p3">3</span>
+      </div>
+      <h2 class="open-title" id="open-title">Доска почёта пока пуста</h2>
+      <p class="open-lead">Награды выдаём с чистого листа — <strong>только участникам Нейрокомьюнити ПРО</strong>. Первые герои появятся здесь совсем скоро.</p>
+    </section>
+
+    <section class="panel" id="board-panel" aria-labelledby="board-title" hidden>
+      <div class="sec-head">
+        <h2 class="sec-title" id="board-title">Топ участников</h2>
+        <span class="stamp">Зал славы сезона</span>
+      </div>
+      <ol class="board" id="board"></ol>
+    </section>
+
+    <section class="panel" id="feed-panel" aria-labelledby="feed-title" hidden>
+      <div class="sec-head">
+        <h2 class="sec-title" id="feed-title">Галерея наград</h2>
+      </div>
+      <div class="chips" id="chips" role="group" aria-label="Фильтр наград"></div>
+      <div class="gallery" id="gallery"></div>
+      <p class="empty" id="empty" hidden>В этой категории пока нет наград.</p>
+    </section>
+
+    <section class="panel rules" aria-labelledby="rules-title">
+      <h2 class="sec-title" id="rules-title">Как считаем очки</h2>
+      <ul class="rules-list">
+        <li><span class="rule-name">🏆 Почётный диплом</span><code class="rule-key">legendary</code><b class="rule-pts">+30</b></li>
+        <li><span class="rule-name">🎖️ Редкая ачивка</span><code class="rule-key">rare</code><b class="rule-pts">+15</b></li>
+        <li><span class="rule-name">🎲 Серийная / лото ачивка</span><code class="rule-key">event</code><b class="rule-pts">+10</b></li>
+      </ul>
+      <p class="fine">В ленте свежие награды — всегда сверху. Очки участника — сумма за все его награды.</p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Ачивки и дипломы выдаются участникам клуба Нейрокомьюнити ПРО · Попадают сюда автоматически после вручения</p>
+  </footer>
+</div>
+
+<!-- Полноэкранная шторка награды -->
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-backdrop" id="sheet-backdrop"></div>
+  <section class="sheet-panel" id="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-nom" tabindex="-1">
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <button class="sheet-close" id="sheet-close" type="button" aria-label="Закрыть">×</button>
+    <div class="sheet-scroll" id="sheet-scroll">
+      <figure class="sheet-art"><img id="sheet-img" alt=""></figure>
+      <div class="sheet-body">
+        <div class="sheet-tags">
+          <span class="tier-badge static" id="sheet-tier">🏆 Диплом</span>
+          <span class="sheet-date" id="sheet-date">28.12.2026</span>
+        </div>
+        <h2 class="sheet-nom" id="sheet-nom">—</h2>
+        <div class="sheet-who">
+          <span class="sheet-name" id="sheet-name">—</span>
+          <span class="handle-chip" id="sheet-handle" hidden>@—</span>
+        </div>
+        <p class="sheet-title" id="sheet-title"></p>
+        <div class="facts" id="sheet-facts"></div>
+        <div class="block">
+          <h3 class="block-h">За что</h3>
+          <p class="sheet-reason" id="sheet-reason"></p>
+        </div>
+        <div class="block">
+          <h3 class="block-h">Источник</h3>
+          <div class="src-row">
+            <a class="src-btn" id="sheet-src-link" target="_blank" rel="noopener" hidden>Источник в чате ↗</a>
+            <button class="btn-ghost" id="sheet-src-copy" type="button" hidden>⧉ Скопировать ссылку</button>
+          </div>
+          <p class="src-desc" id="sheet-src-desc"></p>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn-gold" id="sheet-copy" type="button">Скопировать подпись для поста</button>
+    </div>
+  </section>
+</div>
+
+<!-- Шторка ручного копирования (fallback) -->
+<div class="sheet copy" id="copy-sheet" hidden>
+  <div class="sheet-backdrop" id="copy-backdrop"></div>
+  <section class="sheet-panel copy-panel" role="dialog" aria-modal="true" aria-labelledby="copy-title" tabindex="-1">
+    <div class="copy-body">
+      <h2 class="copy-title" id="copy-title">Скопируй текст вручную</h2>
+      <p class="copy-hint">Текст ниже уже выделен — удерживай палец и нажми «Копировать».</p>
+      <p class="copy-text" id="copy-text" tabindex="0"></p>
+      <button class="btn-gold" id="copy-close" type="button">Понятно</button>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ── Данные сезона: сезон открыт 29.12.2026, награды добавим по мере вручения ── */
+  var SEASON_START = '2026-12-29';
+
+  var TIERS = {
+    legendary: { label: '🏆 Диплом', long: 'Почётный диплом', cls: 'tier-legendary' },
+    rare:      { label: '🎖️ Редкая', long: 'Редкая ачивка', cls: 'tier-rare' },
+    event:     { label: '🎲 Событие', long: 'Серийная / лото ачивка', cls: 'tier-event' }
+  };
+
+  var FILTERS = [
+    { key: 'all',       label: 'Все' },
+    { key: 'legendary', label: '🏆 Дипломы' },
+    { key: 'rare',      label: '🎖️ Редкие' },
+    { key: 'event',     label: '🎲 События' }
+  ];
+
+  var AWARDS = [];
+
+  var MONTHS = ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'];
+
+  var ordered = [];
+  var people = [];
+  var filter = 'all';
+  var currentId = null;
+  var lastFocus = null;
+  var toastTimer = null;
+
+  /* ── Мелкие помощники ─────────────────────────────────── */
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function fmtDate(iso) {
+    var p = String(iso || '').split('-');
+    return p.length === 3 ? p[2] + '.' + p[1] + '.' + p[0] : String(iso || '');
+  }
+  function seasonLabel() {
+    var max = '';
+    for (var i = 0; i < AWARDS.length; i++) if (AWARDS[i].date > max) max = AWARDS[i].date;
+    if (!max) max = SEASON_START;
+    var p = max.split('-');
+    if (p.length < 2) return '—';
+    var m = parseInt(p[1], 10) - 1;
+    return (MONTHS[m] || '') + ' ' + p[0];
+  }
+  function totalPoints() {
+    var sum = 0;
+    for (var i = 0; i < AWARDS.length; i++) sum += (Number(AWARDS[i].points) || 0);
+    return sum;
+  }
+  function findAward(id) {
+    for (var i = 0; i < AWARDS.length; i++) if (AWARDS[i].id === id) return AWARDS[i];
+    return null;
+  }
+  function sortFresh(list) {
+    return list.slice().sort(function (a, b) {
+      if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+      if (a.order !== b.order) return a.order - b.order;
+      return 0;
+    });
+  }
+  function buildPeople() {
+    var out = [];
+    var idx = {};
+    ordered.forEach(function (a) {
+      var verifiedHandle = (a.handle && a.handleVerified) ? a.handle : null;
+      var key = verifiedHandle ? verifiedHandle : ('name:' + a.person);
+      if (!idx[key]) {
+        idx[key] = { key: key, name: a.person, handle: verifiedHandle, points: 0, awards: [] };
+        out.push(idx[key]);
+      }
+      idx[key].points += a.points;
+      idx[key].awards.push(a);
+    });
+    out.sort(function (x, y) {
+      if (y.points !== x.points) return y.points - x.points;
+      var lx = x.awards[0], ly = y.awards[0];
+      if (lx.date !== ly.date) return lx.date < ly.date ? 1 : -1;
+      return lx.order - ly.order;
+    });
+    return out;
+  }
+
+  /* ── Счётчики и рейтинг ───────────────────────────────── */
+  function renderCounters() {
+    $('stat-members').textContent = String(people.length);
+    $('stat-awards').textContent = String(AWARDS.length);
+    if ($('stat-points')) $('stat-points').textContent = String(totalPoints());
+    $('stat-season').textContent = seasonLabel();
+  }
+
+  function renderState() {
+    var hasAwards = AWARDS.length > 0;
+    if ($('open-state')) $('open-state').hidden = hasAwards;
+    if ($('board-panel')) $('board-panel').hidden = !hasAwards;
+    if ($('feed-panel')) $('feed-panel').hidden = !hasAwards;
+  }
+
+  function renderBoard() {
+    var root = $('board');
+    root.textContent = '';
+    people.forEach(function (p, i) {
+      var top = p.awards[0];
+      var li = el('li', 'row' + (i < 3 ? ' top' + (i + 1) : ''));
+
+      var btn = el('button', 'row-btn');
+      btn.type = 'button';
+      btn.setAttribute('data-id', top.id);
+      btn.setAttribute('aria-label', 'Открыть награду: ' + top.nomination + ' — ' + p.name);
+
+      var rank = el('span', 'rank r' + (i + 1), String(i + 1));
+      rank.setAttribute('aria-hidden', 'true');
+      btn.appendChild(rank);
+
+      var main = el('span', 'row-main');
+      var topLine = el('span', 'row-top');
+      topLine.appendChild(el('span', 'row-name', p.name));
+      if (p.handle) topLine.appendChild(el('span', 'row-handle', p.handle));
+      main.appendChild(topLine);
+
+      main.appendChild(el('span', 'row-award', TIERS[top.tier].label + ' · ' + top.nomination));
+
+      var rs = el('span', 'row-reason');
+      rs.appendChild(el('span', 'rz-label', 'За что: '));
+      rs.appendChild(el('span', 'rz-q', '«' + top.reason + '»'));
+      main.appendChild(rs);
+      btn.appendChild(main);
+
+      var pts = el('span', 'row-pts');
+      pts.appendChild(el('b', 'pts-n', String(p.points)));
+      pts.appendChild(el('small', 'pts-u', 'очков'));
+      btn.appendChild(pts);
+
+      btn.addEventListener('click', function () { openSheet(top.id); });
+      li.appendChild(btn);
+
+      var foot = el('div', 'row-foot');
+      if (p.awards.length > 1) foot.appendChild(el('span', 'row-count', p.awards.length + ' награды'));
+      if (top.source_url) {
+        foot.appendChild(makeSourceLink(top.source_url));
+      } else if (top.source_title) {
+        foot.appendChild(el('span', 'src-note', top.source_title));
+      }
+      li.appendChild(foot);
+      root.appendChild(li);
+    });
+  }
+
+  function makeSourceLink(url) {
+    var a = el('a', 'src-link', 'Источник в чате ↗');
+    a.setAttribute('href', url);
+    a.setAttribute('target', '_blank');
+    a.setAttribute('rel', 'noopener');
+    return a;
+  }
+
+  /* ── Чипы-фильтры ─────────────────────────────────────── */
+  function countFor(key) {
+    if (key === 'all') return AWARDS.length;
+    var n = 0;
+    for (var i = 0; i < AWARDS.length; i++) if (AWARDS[i].tier === key) n++;
+    return n;
+  }
+
+  function renderChips() {
+    var root = $('chips');
+    root.textContent = '';
+    FILTERS.forEach(function (f) {
+      var b = el('button', 'chip');
+      b.type = 'button';
+      b.setAttribute('data-f', f.key);
+      b.setAttribute('aria-pressed', filter === f.key ? 'true' : 'false');
+      b.appendChild(el('span', 'chip-label', f.label));
+      b.appendChild(el('span', 'chip-cnt', String(countFor(f.key))));
+      b.addEventListener('click', function () { setFilter(f.key); });
+      root.appendChild(b);
+    });
+  }
+
+  function setFilter(key) {
+    if (key !== 'all' && !TIERS[key]) return;
+    filter = key;
+    var chips = $('chips').children;
+    for (var i = 0; i < chips.length; i++) {
+      var c = chips[i];
+      c.setAttribute('aria-pressed', c.getAttribute('data-f') === filter ? 'true' : 'false');
+    }
+    try { if (typeof sessionStorage !== 'undefined') sessionStorage.setItem('lb_filter', filter); } catch (e) {}
+    renderGallery();
+  }
+
+  function readFilter() {
+    try {
+      if (typeof sessionStorage !== 'undefined') {
+        var v = sessionStorage.getItem('lb_filter');
+        if (v === 'all' || TIERS[v]) return v;
+      }
+    } catch (e) {}
+    return 'all';
+  }
+
+  /* ── Галерея наград ───────────────────────────────────── */
+  function renderGallery() {
+    var root = $('gallery');
+    root.textContent = '';
+    var list = ordered.filter(function (a) { return filter === 'all' || a.tier === filter; });
+    $('empty').hidden = list.length > 0;
+    list.forEach(function (a) {
+      var t = TIERS[a.tier];
+      var card = el('article', 'award ' + t.cls);
+      card.setAttribute('data-id', a.id);
+
+      var open = el('button', 'award-open');
+      open.type = 'button';
+      open.setAttribute('aria-label', 'Открыть награду: ' + a.nomination + ' — ' + a.person);
+
+      var art = el('span', 'award-art');
+      var img = el('img');
+      img.setAttribute('src', a.img);
+      img.setAttribute('alt', 'Награда: ' + a.title + ' — ' + a.person);
+      img.setAttribute('loading', 'lazy');
+      art.appendChild(img);
+      art.appendChild(el('span', 'tier-badge static ' + t.cls, t.label));
+      open.appendChild(art);
+
+      var info = el('span', 'award-info');
+      info.appendChild(el('span', 'award-name', a.person));
+      if (a.handle && a.handleVerified) info.appendChild(el('span', 'award-handle', a.handle));
+      info.appendChild(el('span', 'award-nom', a.nomination));
+
+      var rs = el('span', 'award-reason');
+      rs.appendChild(el('span', 'rz-label', 'За что: '));
+      rs.appendChild(el('span', 'rz-q', '«' + a.reason + '»'));
+      info.appendChild(rs);
+
+      var meta = el('span', 'award-meta');
+      meta.appendChild(el('span', 'pts', '+' + a.points + ' очков'));
+      meta.appendChild(el('span', 'award-date', fmtDate(a.date)));
+      info.appendChild(meta);
+      open.appendChild(info);
+
+      open.addEventListener('click', function () { openSheet(a.id); });
+      card.appendChild(open);
+
+      var src = el('div', 'award-src');
+      if (a.source_url) {
+        src.appendChild(makeSourceLink(a.source_url));
+        var cp = el('button', 'copy-mini', '⧉');
+        cp.type = 'button';
+        cp.setAttribute('aria-label', 'Скопировать ссылку на источник');
+        cp.addEventListener('click', (function (url) {
+          return function () { copyText(url, '🔗 Ссылка на источник скопирована'); };
+        })(a.source_url));
+        src.appendChild(cp);
+      } else {
+        src.appendChild(el('span', 'src-note', a.source_title || 'Без поста-источника'));
+      }
+      card.appendChild(src);
+      root.appendChild(card);
+    });
+  }
+
+  /* ── Шторка награды ───────────────────────────────────── */
+  function fact(k, v, gold) {
+    var d = el('div', 'fact');
+    d.appendChild(el('span', 'fact-k', k));
+    d.appendChild(el('span', 'fact-v' + (gold ? ' gold' : ''), v));
+    return d;
+  }
+
+  function fillSheet(a) {
+    var t = TIERS[a.tier];
+    $('sheet-img').setAttribute('src', a.img);
+    $('sheet-img').setAttribute('alt', 'Награда: ' + a.title + ' — ' + a.person);
+
+    var tierEl = $('sheet-tier');
+    tierEl.className = 'tier-badge static ' + t.cls;
+    tierEl.textContent = t.long;
+    $('sheet-date').textContent = fmtDate(a.date);
+    $('sheet-nom').textContent = a.nomination;
+    $('sheet-name').textContent = a.person;
+
+    var h = $('sheet-handle');
+    if (a.handle && a.handleVerified) {
+      h.textContent = a.handle;
+      h.hidden = false;
+    } else {
+      h.textContent = '';
+      h.hidden = true;
+    }
+
+    $('sheet-title').textContent = a.title;
+
+    var facts = $('sheet-facts');
+    facts.textContent = '';
+    facts.appendChild(fact('Очки', '+' + a.points, true));
+    facts.appendChild(fact('Дата', fmtDate(a.date), false));
+    facts.appendChild(fact('Выдал', a.issuer || 'Нейрокомьюнити ПРО', false));
+
+    $('sheet-reason').textContent = '«' + a.reason + '»';
+
+    var link = $('sheet-src-link');
+    var copyBtn = $('sheet-src-copy');
+    if (a.source_url) {
+      link.setAttribute('href', a.source_url);
+      link.setAttribute('target', '_blank');
+      link.setAttribute('rel', 'noopener');
+      link.textContent = 'Источник в чате ↗';
+      link.hidden = false;
+      copyBtn.hidden = false;
+      copyBtn.setAttribute('data-url', a.source_url);
+    } else {
+      link.setAttribute('href', '');
+      link.hidden = true;
+      copyBtn.hidden = true;
+      copyBtn.setAttribute('data-url', '');
+    }
+
+    var desc = $('sheet-src-desc');
+    if (a.source_desc) {
+      desc.textContent = a.source_desc;
+      desc.className = 'src-desc' + (a.source_url ? '' : ' muted');
+    } else {
+      desc.textContent = a.source_url ? '' : (a.source_title || 'Поста-источника нет');
+      desc.className = 'src-desc muted';
+    }
+
+    $('sheet-copy').setAttribute('data-id', a.id);
+    var sc = $('sheet-scroll');
+    if (sc && typeof sc.scrollTop === 'number') sc.scrollTop = 0;
+  }
+
+  function openSheet(id) {
+    var a = findAward(id);
+    if (!a) return;
+    currentId = id;
+    fillSheet(a);
+    lastFocus = document.activeElement || null;
+    $('sheet').hidden = false;
+    document.body.classList.add('no-scroll');
+    try { $('sheet-close').focus(); } catch (e) {}
+  }
+
+  function closeSheet() {
+    if ($('sheet').hidden) return;
+    $('sheet').hidden = true;
+    currentId = null;
+    document.body.classList.remove('no-scroll');
+    try { if (lastFocus && lastFocus.focus) lastFocus.focus(); } catch (e) {}
+  }
+
+  /* ── Копирование: execCommand → шторка с выделенным текстом ── */
+  function showCopyFallback(text) {
+    var t = $('copy-text');
+    t.textContent = text;
+    $('copy-sheet').hidden = false;
+    try {
+      if (window.getSelection && document.createRange) {
+        var range = document.createRange();
+        range.selectNodeContents(t);
+        var sel = window.getSelection();
+        if (sel.removeAllRanges) sel.removeAllRanges();
+        if (sel.addRange) sel.addRange(range);
+      } else if (t.focus) {
+        t.focus();
+      }
+    } catch (e) {}
+  }
+
+  function closeCopyFallback() { $('copy-sheet').hidden = true; }
+
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '0';
+      ta.style.left = '0';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      try { ta.focus(); } catch (e) {}
+      if (ta.select) ta.select();
+      if (ta.setSelectionRange) { try { ta.setSelectionRange(0, text.length); } catch (e2) {} }
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e3) { ok = false; }
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch (e) { return false; }
+  }
+
+  function copyText(text, okMsg) {
+    if (legacyCopy(text)) { toast(okMsg); return true; }
+    showCopyFallback(text);
+    return false;
+  }
+
+  /* ── Подпись для поста ────────────────────────────────── */
+  function captionHead(a) {
+    if (a.tier === 'legendary') return '🏆 ' + a.title + ' — «' + a.nomination + '»';
+    if (a.tier === 'rare') return '🎖️ Редкая ачивка «' + a.nomination + '»';
+    return '🎲 ' + a.nomination;
+  }
+
+  function captionFor(a) {
+    var who = a.person + ((a.handle && a.handleVerified) ? ' (' + a.handle + ')' : '');
+    var lines = [
+      captionHead(a),
+      who,
+      '',
+      'За что: «' + a.reason + '»',
+      '',
+      '+' + a.points + ' очков · 🏆 Лидерборд ПРО · ' + fmtDate(a.date)
+    ];
+    if (a.source_url) lines.push('Источник в чате: ' + a.source_url);
+    else if (a.source_title) lines.push(a.source_title);
+    return lines.join('\n');
+  }
+
+  /* ── Тост ─────────────────────────────────────────────── */
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.hidden = false;
+    if (toastTimer) { try { clearTimeout(toastTimer); } catch (e) {} }
+    toastTimer = setTimeout(function () { t.hidden = true; toastTimer = null; }, 2200);
+  }
+
+  /* ── Клавиатура: Escape закрывает верхнюю шторку ──────── */
+  function onKeydown(ev) {
+    var k = ev ? (ev.key || ev.code) : '';
+    if (k === 'Escape' || k === 'Esc' || (ev && ev.keyCode === 27)) {
+      if (!$('copy-sheet').hidden) { closeCopyFallback(); return; }
+      if (!$('sheet').hidden) closeSheet();
+    }
+  }
+
+  /* ── События ──────────────────────────────────────────── */
+  function bindEvents() {
+    $('sheet-close').addEventListener('click', closeSheet);
+    $('sheet-backdrop').addEventListener('click', closeSheet);
+
+    $('sheet-copy').addEventListener('click', function () {
+      var id = $('sheet-copy').getAttribute('data-id') || currentId;
+      var a = findAward(id);
+      if (!a) return;
+      copyText(captionFor(a), '📋 Подпись для поста скопирована');
+    });
+
+    $('sheet-src-copy').addEventListener('click', function () {
+      var url = $('sheet-src-copy').getAttribute('data-url');
+      if (url) copyText(url, '🔗 Ссылка на источник скопирована');
+    });
+
+    $('copy-close').addEventListener('click', closeCopyFallback);
+    $('copy-backdrop').addEventListener('click', closeCopyFallback);
+
+    document.addEventListener('keydown', onKeydown);
+  }
+
+  /* ── Старт ────────────────────────────────────────────── */
+  function init() {
+    ordered = sortFresh(AWARDS);
+    people = buildPeople();
+    filter = readFilter();
+    renderState();
+    renderCounters();
+    renderBoard();
+    renderChips();
+    renderGallery();
+    bindEvents();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
