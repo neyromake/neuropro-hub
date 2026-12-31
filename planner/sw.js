@@ -1,5 +1,6 @@
-/* Service worker «Ежедневника 2027»: офлайн-кэш страницы, манифеста и иконок. */
-var CACHE = 'planner-2027-v1';
+/* Service worker «Ежедневника 2027»: офлайн-кэш страницы, манифеста и иконок.
+   v2 — страница с лентой встреч Google Apps Script («⋯ → Ссылка на календарь»); старый кэш v1 чистится в activate. */
+var CACHE = 'planner-2027-v2';
 var ASSETS = [
   './',
   './index.html',

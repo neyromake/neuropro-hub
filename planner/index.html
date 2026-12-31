@@ -426,6 +426,35 @@ body.bin-on .bin-back,body.bin-on .bin-front{transform:translateY(0)}
 }
 .stamp.out{animation:none;opacity:0;transform:translate(-50%,-50%) rotate(-11deg) scale(1);transition:opacity .45s}
 
+/* google calendar meetings */
+.cal-row{display:grid;grid-template-columns:44px auto minmax(0,1fr) auto;align-items:center;column-gap:6px;min-height:52px;padding:4px 8px;margin:2px -8px;background:rgba(220,228,251,.62);border-radius:12px}
+.cal-ico{width:44px;height:44px;display:grid;place-items:center;color:#5F667D;flex:0 0 auto}
+.cal-ico svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.cal-row .task-time{min-width:0;font-size:15px}
+.cal-row .cal-allday{font-size:13px;color:#5F667D}
+.cal-text{font-size:18px;line-height:1.25;padding:6px 2px;min-width:0;overflow-wrap:break-word}
+.cal-tag{font-size:12px;font-weight:600;color:#5F667D;white-space:nowrap;justify-self:end;padding-left:2px}
+
+/* next meeting hint (day without meetings) */
+.next-hint{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;width:100%;min-height:44px;margin-top:12px;padding:9px 14px 9px 12px;border-radius:14px;background:rgba(220,228,251,.5);text-align:left;font-size:15px;line-height:1.4;color:#1D2748;transition:background .15s}
+.next-hint:active{background:rgba(220,228,251,.9)}
+.next-hint .nh-text{flex:1 1 260px;min-width:0;overflow-wrap:break-word}
+.next-hint .nh-ico{display:inline-block;width:18px;height:18px;margin-right:7px;vertical-align:-3px;color:#5F667D}
+.next-hint .nh-ico svg{display:block;width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.next-hint .nh-none{color:#5F667D}
+.next-hint .nh-when{font-weight:600;white-space:nowrap}
+.next-hint .nh-title{display:inline-block;max-width:100%}
+.next-hint .nh-go{flex:0 0 auto;margin-left:auto;white-space:nowrap;color:#B52F4D;font-weight:600}
+
+/* calendar feed (Google Apps Script JSON): окно «Ссылка на календарь» */
+.cal-input{display:block;width:100%;min-height:46px;border:1.5px solid #EBE1D0;border-radius:12px;padding:9px 12px;font:inherit;font-size:16px;line-height:1.3;background:#FFFCF7;color:#1D2748;user-select:text;-webkit-user-select:text}
+.cal-input:focus{outline:2px solid #24408F;outline-offset:1px}
+.cal-note{font-size:14px;line-height:1.4;color:#5F667D;margin:10px 0 0}
+.cal-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:14px}
+.cal-actions .btn-navy{flex:1 1 220px}
+.btn-navy{min-height:44px;padding:0 18px;border-radius:999px;background:#1D2748;color:#FFFCF7;font-weight:600;font-size:16px}
+.btn-navy:active{opacity:.85}
+
 /* smart input hint */
 .smart-hint{margin:6px 2px 0;font-size:14px;line-height:1.35;color:#5F667D;overflow-wrap:break-word}
 .smart-hint b{font-weight:600;color:#1D2748}
@@ -460,6 +489,14 @@ body.bin-on .bin-back,body.bin-on .bin-front{transform:translateY(0)}
 .hm-legend .hm-lg{margin:0 3px}
 .hm-count{font-size:13px;color:#5F667D}
 @media (max-width:767px){ .hm-inner{min-width:640px} .heat-sub .hs-wide{display:none} .heat-sub .hs-narrow{display:inline} }
+.wc-cals{display:flex;flex-direction:column;gap:1px;margin:2px 0 2px}
+.wc-cal{display:grid;grid-template-columns:20px auto minmax(0,1fr);column-gap:4px;align-items:start}
+.wc-cal-ico{width:20px;height:21px;display:grid;place-items:center;color:#5F667D}
+.wc-cal-ico svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.wc-cal-time{font-size:13px;font-weight:600;color:#5F667D;white-space:nowrap;font-variant-numeric:tabular-nums;padding-top:2px}
+.wc-cal-time.all{font-size:12px}
+.wc-cal-text{font-size:15px;line-height:1.25;color:#1D2748;min-width:0;padding-top:1px;overflow-wrap:break-word}
+.cdot{width:5px;height:5px;border-radius:1px;background:#B52F4D;opacity:.55;transform:rotate(45deg);display:block;flex:0 0 auto;margin:1px}
 
 /* responsive */
 @media (max-width:999px){
@@ -499,6 +536,7 @@ body.bin-on .bin-back,body.bin-on .bin-front{transform:translateY(0)}
   .habit-days{flex:1 1 100%;width:100%;max-width:none}
   .week-grid{grid-template-columns:minmax(0,1fr)}
   .task-text{font-size:17px}
+  .cal-text{font-size:17px}
   .task-row{min-height:50px;column-gap:4px}
   .task-row .task-time{min-width:44px}
   .page-left{padding:16px 14px 24px}
@@ -513,6 +551,9 @@ body.bin-on .bin-back,body.bin-on .bin-front{transform:translateY(0)}
   .date-big{font-size:28px}
   .date-wd{font-size:15px}
   .sec-title{font-size:20px}
+  .cal-row{padding:4px 6px;margin:2px -6px;column-gap:4px}
+  .cal-row .cal-allday{white-space:normal;line-height:1.1;max-width:42px;font-size:12px}
+  .cal-tag{font-size:11px}
   .dtab{gap:2px}
   .dtab .dwd{font-size:12px}
   .dtab .dnum{font-size:17px}
@@ -521,6 +562,7 @@ body.bin-on .bin-back,body.bin-on .bin-front{transform:translateY(0)}
   .cal-cell{padding:3px 1px 2px}
   .cal-num{font-size:14px}
   .wc-add .add-input{font-size:16px}
+  .next-hint{font-size:14px;padding:8px 12px 8px 10px}
   .task-row{grid-template-columns:40px auto minmax(0,1fr) 38px;column-gap:2px}
   .task-row .task-time{min-width:0;font-size:15px}
   .task-row .check-btn{width:40px}
@@ -573,6 +615,8 @@ body.bin-on .bin-back,body.bin-on .bin-front{transform:translateY(0)}
   <button class="menu-item" data-act="menu-reset" data-label="Вернуть исходный план" type="button" role="menuitem">Вернуть исходный план</button>
   <button class="menu-item" data-act="menu-copy" data-label="Скопировать все записи" type="button" role="menuitem">Скопировать все записи</button>
   <button class="menu-item" data-act="menu-load" data-label="Загрузить записи" type="button" role="menuitem">Загрузить записи</button>
+  <button class="menu-item" data-act="menu-cal" data-label="Ссылка на календарь" type="button" role="menuitem">Ссылка на календарь</button>
+  <button class="menu-item" data-act="menu-cal-sync" id="miCalRefresh" data-label="Обновить календарь" type="button" role="menuitem" hidden>Обновить календарь</button>
 </div>
 
 <div class="modal" id="modal" hidden>
@@ -584,6 +628,21 @@ body.bin-on .bin-back,body.bin-on .bin-front{transform:translateY(0)}
     <div class="modal-actions">
       <button class="btn-ghost" data-act="modal-close" type="button">Закрыть</button>
       <button class="btn-red" id="modalOk" data-act="modal-ok" type="button">Загрузить</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal cal-modal" id="calModal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-label="Ссылка на календарь">
+    <h3 class="modal-title">Ссылка на календарь</h3>
+    <p class="modal-text">Вставь ссылку на JSON-фид Google Apps Script — и встречи из календаря появятся в ежедневнике.</p>
+    <input class="cal-input" id="calUrlInput" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/.../exec?key=..." aria-label="Ссылка на календарь">
+    <div class="modal-error" id="calError" hidden></div>
+    <p class="cal-note">Ссылка и встречи хранятся только в этом браузере.</p>
+    <div class="cal-actions">
+      <button class="btn-navy" data-act="cal-save" type="button">Сохранить и обновить</button>
+      <button class="btn-ghost" data-act="cal-off" type="button">Отключить</button>
+      <button class="btn-ghost" data-act="cal-close" type="button">Закрыть</button>
     </div>
   </div>
 </div>
@@ -1211,14 +1270,18 @@ function stepFx(){
 /* ---------- plan rows ---------- */
 function planItems(k){
   var items = [];
+  calDayItems(k).forEach(function(ev){
+    items.push({ cal: true, ev: ev, grp: ev.allDay ? 0 : 1, time: ev.allDay ? '' : (ev.time || '') });
+  });
   tasksOf(k).forEach(function(t){
     items.push({ cal: false, t: t, grp: t.time ? 1 : 2, time: t.time || '' });
   });
   items.sort(function(a, b){
     if (a.grp !== b.grp) return a.grp - b.grp;
     if (a.time !== b.time) return a.time < b.time ? -1 : 1;
-    var ta = a.t.text;
-    var tb = b.t.text;
+    if (a.cal !== b.cal) return a.cal ? 1 : -1;
+    var ta = a.cal ? a.ev.title : a.t.text;
+    var tb = b.cal ? b.ev.title : b.t.text;
     if (ta !== tb) return ta < tb ? -1 : 1;
     return 0;
   });
@@ -1227,7 +1290,229 @@ function planItems(k){
 function planRowsHTML(k){
   var items = planItems(k);
   if (!items.length) return '<div class="empty-note">На этот день дел пока нет.</div>';
-  return items.map(function(it){ return taskRowHTML(it.t, k); }).join('');
+  return items.map(function(it){
+    if (it.cal) return calDayRowHTML(it.ev);
+    return taskRowHTML(it.t, k);
+  }).join('');
+}
+
+/* ---------- calendar feed (Google Apps Script JSON) ---------- */
+var CAL_URL_KEY = 'planner2027:cal_url';
+var CAL_CACHE_KEY = 'planner2027:cal_cache';
+var CAL_TIMEOUT_MS = 10000;
+var CAL_SYNC_GAP_MS = 15 * 60 * 1000;
+var CAL_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10.2h16M8.5 3.6v3.9M15.5 3.6v3.9"/></svg>';
+
+var calUrl = '';
+var calFeed = [];
+var calFeedSig = '';
+var calBusy = false;
+var calLastTry = 0;
+var calDialog, calInput, calError, miCalRefresh;
+
+function calCmp(a, b){
+  if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+  var ta = a.allDay ? '' : a.time;
+  var tb = b.allDay ? '' : b.time;
+  if (ta !== tb) return ta < tb ? -1 : 1;
+  if (a.title !== b.title) return a.title < b.title ? -1 : 1;
+  if (a.id !== b.id) return a.id < b.id ? -1 : 1;
+  return 0;
+}
+function calClean(list){
+  var out = [];
+  if (!Array.isArray(list)) return out;
+  list.forEach(function(e){
+    if (!e || typeof e !== 'object') return;
+    var date = String(e.date || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+    var allDay = !!e.allDay;
+    var time = String(e.time || '');
+    if (!/^\d{2}:\d{2}$/.test(time)) time = '';
+    var endTime = String(e.endTime || '');
+    if (!/^\d{2}:\d{2}$/.test(endTime)) endTime = '';
+    out.push({
+      id: String(e.id == null ? '' : e.id).slice(0, 64),
+      date: date, time: allDay ? '' : time, endTime: endTime, allDay: allDay,
+      title: String(e.title == null ? '' : e.title).slice(0, 200)
+    });
+  });
+  out.sort(calCmp);
+  return out;
+}
+function calFeedSigOf(list){
+  var s = '';
+  for (var i = 0; i < list.length; i++){
+    var e = list[i];
+    s += e.id + '\u0001' + e.date + '\u0001' + e.time + '\u0001' + e.endTime + '\u0001' + (e.allDay ? '1' : '0') + '\u0001' + e.title + '\u0002';
+  }
+  return s;
+}
+function calLsGet(k){ try { return window.localStorage.getItem(k); } catch(e){ return null; } }
+function calLsSet(k, v){ try { window.localStorage.setItem(k, v); return true; } catch(e){ return false; } }
+function calLsDel(k){ try { window.localStorage.removeItem(k); } catch(e){} }
+function calValidUrl(u){
+  u = String(u || '').trim();
+  return /^https?:\/\/\S+$/i.test(u);
+}
+function calSetFeed(list){
+  calFeed = list;
+  calFeedSig = calFeedSigOf(list);
+}
+function calDayItems(k){
+  var out = [];
+  for (var i = 0; i < calFeed.length; i++){ if (calFeed[i].date === k) out.push(calFeed[i]); }
+  return out;
+}
+function calDayCount(k){
+  var n = 0;
+  for (var i = 0; i < calFeed.length; i++){ if (calFeed[i].date === k) n++; }
+  return n;
+}
+function calCountWord(n){
+  var m10 = n % 10, m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return 'встреча';
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'встречи';
+  return 'встреч';
+}
+function calWhenText(ev, refKey){
+  var d = parseKey(ev.date);
+  var s = d.getDate() + ' ' + MONTHS_GEN[d.getMonth()];
+  if (refKey && String(ev.date).slice(0, 4) !== String(refKey).slice(0, 4)) s += ' ' + d.getFullYear();
+  if (ev.allDay) return s + ', весь день';
+  return s + ', ' + ev.time;
+}
+function calNearestFrom(k, strict){
+  for (var i = 0; i < calFeed.length; i++){
+    var e = calFeed[i];
+    if (strict ? (e.date > k) : (e.date >= k)) return e;
+  }
+  return null;
+}
+function calLoadCache(){
+  var raw = calLsGet(CAL_CACHE_KEY);
+  if (!raw) return;
+  var obj = null;
+  try { obj = JSON.parse(raw); } catch(e){ obj = null; }
+  if (!obj || !Array.isArray(obj.events)) return;
+  calSetFeed(calClean(obj.events));
+}
+function calSaveCache(){
+  calLsSet(CAL_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), events: calFeed }));
+}
+function calSyncMenu(){
+  if (miCalRefresh) miCalRefresh.hidden = !calUrl;
+}
+function calDayRowHTML(ev){
+  var timeHtml = ev.allDay
+    ? '<span class="task-time cal-allday">весь день</span>'
+    : '<span class="task-time">' + esc(ev.time) + '</span>';
+  return '<div class="cal-row" data-cal="' + esc(ev.id) + '">' +
+    '<span class="cal-ico" aria-hidden="true">' + CAL_ICON + '</span>' +
+    timeHtml +
+    '<span class="cal-text">' + esc(ev.title) + '</span>' +
+    '<span class="cal-tag">календарь</span>' +
+  '</div>';
+}
+function nextMeetingHintHTML(k){
+  if (calDayItems(k).length) return '';
+  var ne = calNearestFrom(k, true);
+  if (!ne) return '';
+  return '<button class="next-hint" type="button" data-act="open-day" data-date="' + esc(ne.date) + '">' +
+    '<span class="nh-text"><span class="nh-ico" aria-hidden="true">' + CAL_ICON + '</span>' +
+      '<span class="nh-none">На этот день встреч нет</span> · ' +
+      '<span class="nh-main">Ближайшая: <span class="nh-when">' + esc(calWhenText(ne, k)) + '</span> <span class="nh-title">«' + esc(ne.title) + '»</span></span></span>' +
+    '<span class="nh-go">Перейти →</span>' +
+  '</button>';
+}
+function calSync(mode){
+  if (!calUrl){ if (mode === 'manual') showToast('Ссылка на календарь не задана', false); return; }
+  if (calBusy){ if (mode === 'manual') showToast('Уже обновляю…', false); return; }
+  if (mode === 'visible' && Date.now() - calLastTry < CAL_SYNC_GAP_MS) return;
+  calBusy = true;
+  calLastTry = Date.now();
+  var ctrl = null;
+  try { if (typeof AbortController !== 'undefined') ctrl = new AbortController(); } catch(e){ ctrl = null; }
+  var timer = window.setTimeout(function(){ if (ctrl){ try { ctrl.abort(); } catch(e){} } }, CAL_TIMEOUT_MS);
+  var opts = { cache: 'no-store' };
+  if (ctrl) opts.signal = ctrl.signal;
+  window.fetch(calUrl, opts).then(function(resp){
+    if (!resp || !resp.ok) throw new Error('bad_response');
+    return resp.json();
+  }).then(function(data){
+    window.clearTimeout(timer);
+    calBusy = false;
+    if (!data || data.ok !== true || !Array.isArray(data.events)) throw new Error('bad_data');
+    var list = calClean(data.events);
+    var sig = calFeedSigOf(list);
+    var changed = sig !== calFeedSig;
+    calSetFeed(list);
+    calSaveCache();
+    if (changed) render();
+    if (mode === 'manual'){
+      var n = list.length;
+      var label = 'Встречи обновлены: ' + n + ' ' + calCountWord(n);
+      var ne = calNearestFrom(keyOf(cursor), false);
+      if (ne) label += ' · ближайшая: ' + calWhenText(ne, keyOf(cursor)) + ' «' + ne.title + '»';
+      showToast(label, false);
+    }
+  }).catch(function(){
+    window.clearTimeout(timer);
+    calBusy = false;
+    showToast('Не удалось обновить календарь', false);
+  });
+}
+function openCalDialog(){
+  if (!calDialog) return;
+  closeMenu();
+  if (calInput) calInput.value = calUrl;
+  if (calError){ calError.textContent = ''; calError.hidden = true; }
+  calDialog.hidden = false;
+  window.setTimeout(function(){ try { if (calInput) calInput.focus(); } catch(e){} }, 30);
+}
+function closeCalDialog(){
+  if (calDialog) calDialog.hidden = true;
+}
+function calDialogError(msg){
+  if (!calError) return;
+  calError.textContent = msg;
+  calError.hidden = false;
+}
+function calSaveFromDialog(){
+  var raw = calInput ? String(calInput.value || '').trim() : '';
+  if (!calValidUrl(raw)){
+    calDialogError('Нужна ссылка вида https://script.google.com/macros/s/.../exec?key=...');
+    return;
+  }
+  calUrl = raw;
+  calLsSet(CAL_URL_KEY, calUrl);
+  calSyncMenu();
+  closeCalDialog();
+  calSync('manual');
+}
+function calOff(){
+  calUrl = '';
+  calLsDel(CAL_URL_KEY);
+  calLsDel(CAL_CACHE_KEY);
+  calSetFeed([]);
+  calSyncMenu();
+  closeCalDialog();
+  render();
+  showToast('Ссылка на календарь удалена', false);
+}
+function calBoot(){
+  calDialog = document.getElementById('calModal');
+  calInput = document.getElementById('calUrlInput');
+  calError = document.getElementById('calError');
+  miCalRefresh = document.getElementById('miCalRefresh');
+  var saved = String(calLsGet(CAL_URL_KEY) || '').trim();
+  calUrl = calValidUrl(saved) ? saved : '';
+  calLoadCache();
+  calSyncMenu();
+  document.addEventListener('visibilitychange', function(){
+    if (document.visibilityState && document.visibilityState === 'visible') calSync('visible');
+  });
+  if (calUrl) window.setTimeout(function(){ calSync('start'); }, 0);
 }
 
 /* ---------- HTML builders ---------- */
@@ -1269,6 +1554,7 @@ function blockPlan(d){
       '<button class="add-btn" type="button" data-act="add-task" data-date="' + k + '" aria-label="Добавить дело">' + ICON_PLUS + '</button>' +
     '</div>' +
     '<div class="smart-hint" hidden></div>' +
+    nextMeetingHintHTML(k) +
     (carryCount ? '<button class="carry-btn" type="button" data-act="carry" data-date="' + k + '">Забрать несделанное</button>' : '') +
   '</section>';
 }
@@ -1420,6 +1706,14 @@ function weekCardHTML(dd, today){
       '<div class="empty-note small">Не входит в 2027 год</div>' +
     '</div>';
   }
+  var calRows = calDayItems(k).map(function(ev){
+    return '<div class="wc-cal" data-cal="' + esc(ev.id) + '">' +
+      '<span class="wc-cal-ico" aria-hidden="true">' + CAL_ICON + '</span>' +
+      '<span class="wc-cal-time' + (ev.allDay ? ' all' : '') + '">' + (ev.allDay ? 'весь день' : esc(ev.time)) + '</span>' +
+      '<span class="wc-cal-text">' + esc(ev.title) + '</span>' +
+    '</div>';
+  }).join('');
+  var calBlock = calRows ? '<div class="wc-cals">' + calRows + '</div>' : '';
   var tasks = tasksOf(k);
   var rows = tasks.map(function(t){
     return '<div class="wc-task' + (t.done ? ' done' : '') + '" data-task="' + t.id + '">' +
@@ -1429,6 +1723,7 @@ function weekCardHTML(dd, today){
   }).join('');
   return '<div class="week-card' + (k === keyOf(today) ? ' today' : '') + '" data-week-card="' + k + '">' +
     '<div class="wc-head"><button class="wc-num" type="button" data-act="open-day" data-date="' + k + '" aria-label="Открыть день ' + dd.getDate() + ' ' + MONTHS_GEN[dd.getMonth()] + '">' + dd.getDate() + '</button><span class="wc-wd">' + WD_FULL[wdIdx(dd)] + '</span></div>' +
+    calBlock +
     '<div class="wc-list">' + rows + '</div>' +
     '<div class="wc-add">' +
       '<input class="add-input" data-add="week-task" data-date="' + k + '" placeholder="+ Дело" autocomplete="off" aria-label="Новое дело на ' + dd.getDate() + ' ' + MONTHS_GEN[dd.getMonth()] + '">' +
@@ -1511,8 +1806,10 @@ function renderMonth(){
     var k = YEAR + '-' + pad2(m + 1) + '-' + pad2(dnum);
     var ts = tasksOf(k);
     var dots = ts.map(function(t){ return '<span class="dot' + (t.done ? ' done' : '') + '"></span>'; }).join('');
-    var aria = dnum + ' ' + MONTHS_GEN[m];
-    cells += '<button class="cal-cell' + (k === todayKey ? ' today' : '') + '" type="button" data-act="open-day" data-date="' + k + '" aria-label="' + aria + '"><span class="cal-num">' + dnum + '</span><span class="cal-dots">' + dots + '</span></button>';
+    var cn = calDayCount(k);
+    var cdot = cn ? '<span class="cdot"></span>' : '';
+    var aria = dnum + ' ' + MONTHS_GEN[m] + (cn ? ', встреч: ' + cn : '');
+    cells += '<button class="cal-cell' + (k === todayKey ? ' today' : '') + '" type="button" data-act="open-day" data-date="' + k + '" aria-label="' + aria + '"><span class="cal-num">' + dnum + '</span><span class="cal-dots">' + dots + cdot + '</span></button>';
   }
   var head = '<div class="cal-head"><h1 class="cal-title">' + MONTHS_CAP[m] + ' 2027</h1>' +
     '<div class="nav-arrows">' + arrowBtn('nav-month', -1, m <= 0, 'Предыдущий месяц', ICON_LEFT) + arrowBtn('nav-month', 1, m >= 11, 'Следующий месяц', ICON_RIGHT) + '</div></div>';
@@ -2648,6 +2945,7 @@ function triggerAdd(input){
 function wireEvents(){
   document.addEventListener('click', function(e){
     var t = e.target;
+    if (calDialog && !calDialog.hidden && t === calDialog){ closeCalDialog(); return; }
     if (modal && !modal.hidden && t === modal){ closeModal(); return; }
     if (pcModal && !pcModal.hidden && t === pcModal){ closePostcard(); return; }
     if (closestEl(t, '#menuBtn')){ toggleMenu(); return; }
@@ -2711,6 +3009,11 @@ function wireEvents(){
       case 'menu-reset': armDanger(el, function(){ resetPlan(); closeMenu(); }); break;
       case 'menu-copy': closeMenu(); copyAll(); break;
       case 'menu-load': closeMenu(); openModal('load'); break;
+      case 'menu-cal': openCalDialog(); break;
+      case 'menu-cal-sync': closeMenu(); calSync('manual'); break;
+      case 'cal-save': calSaveFromDialog(); break;
+      case 'cal-off': calOff(); break;
+      case 'cal-close': closeCalDialog(); break;
       case 'modal-close': closeModal(); break;
       case 'modal-ok': onModalOk(); break;
       case 'capsule-seal': sealCapsule(); break;
@@ -2742,11 +3045,13 @@ function wireEvents(){
   document.addEventListener('keydown', function(e){
     var el = e.target;
     if (e.key === 'Escape'){
+      if (calDialog && !calDialog.hidden){ closeCalDialog(); return; }
       if (pcModal && !pcModal.hidden){ closePostcard(); return; }
       if (modal && !modal.hidden){ closeModal(); return; }
       if (menuOpen){ closeMenu(); return; }
     }
     if (!el) return;
+    if (el.id === 'calUrlInput' && e.key === 'Enter'){ e.preventDefault(); calSaveFromDialog(); return; }
     if (el.isContentEditable && e.key === 'Enter'){
       e.preventDefault();
       try { el.blur(); } catch(err){}
@@ -2821,12 +3126,14 @@ function boot(){
     cursor = todayInPlan();
     view = 'day';
     wireEvents();
+    calBoot();
     render();
   }).catch(function(){
     state = defaultState();
     cursor = todayInPlan();
     view = 'day';
     wireEvents();
+    calBoot();
     render();
   });
 }
