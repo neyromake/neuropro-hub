@@ -895,7 +895,65 @@ img { display: block; }
     { key: 'event',     label: '🎲 События' }
   ];
 
-  var AWARDS = [];
+  /* Первые награды сезона (сезон открыт 29.12.2026). Свежие — сверху.
+     Схема записи: `title` — имя ачивки, `nomination` — тип награды;
+     сортировка: дата ↓, при равной дате — `order` по возрастанию. */
+  var AWARDS = [
+    {
+      id: 'rare-yulia-2026-12-30',
+      order: 1,
+      person: 'Юлия Виноградова',
+      handle: '@YliaVinogradova',
+      handleVerified: true,
+      tier: 'rare',
+      title: 'Искра эстафеты',
+      nomination: 'Редкая ачивка',
+      points: 15,
+      date: '2026-12-30',
+      reason: 'Подготовила пошаговый гайд регистрации и запустила цепочку инвайтов в Pickle для всей нейробанды.',
+      source_url: 'https://t.me/c/2457471533/65889',
+      source_title: 'Пост Юлии Виноградовой «Запускаем цепочку инвайтов в Pickle!»',
+      source_desc: 'Пост Юлии Виноградовой «🎄 Запускаем цепочку инвайтов в Pickle!» — «Нейроавтоматизаторы: главная», 30.12.2026, 11:57.',
+      issuer: 'Чебурашка · Нейрокомьюнити ПРО',
+      img: 'img/award-2026-12-30-yulia.jpg'
+    },
+    {
+      id: 'rare-andrey-2026-12-29',
+      order: 1,
+      person: 'Андрей Плешков',
+      handle: '@pleshkoff_a',
+      handleVerified: true,
+      tier: 'rare',
+      title: 'Хранитель ёлки',
+      nomination: 'Редкая ачивка',
+      points: 15,
+      date: '2026-12-29',
+      reason: 'Запустил «Тайник Нейрохакеров» на 14 подарков и довёл мешок Джекбота до 29 подарков.',
+      source_url: 'https://t.me/c/2457471533/65849',
+      source_title: 'Пост Андрея Плешкова «Тайник Нейрохакеров»',
+      source_desc: 'Пост Андрея Плешкова «Нейрохакеры, какой шар вы бы открыли первым?» — «События клуба», 29.12.2026, 12:03.',
+      issuer: 'Чебурашка · Нейрокомьюнити ПРО',
+      img: 'img/award-2026-12-29-andrey.jpg'
+    },
+    {
+      id: 'event-olesya-2026-12-29',
+      order: 2,
+      person: 'Олеся Холостякова | AI и Маркетинг',
+      handle: '@OlesyaKhol',
+      handleVerified: true,
+      tier: 'event',
+      title: 'Код 2698',
+      nomination: 'Серийная ачивка',
+      points: 10,
+      date: '2026-12-29',
+      reason: 'Первой открыла «Сейф клуба» с кодом 2698 и забрала +100 🪙.',
+      source_url: 'https://t.me/c/2457471533/65854',
+      source_title: 'Итоги «Сейфа клуба» от бота Neyrocommunity PRO',
+      source_desc: '«🔐 Сейф открыт. Код: 2698. Забрал Олеся Холостякова | AI и Маркетинг: +100 🪙» — бот Neyrocommunity PRO, «Нейроавтоматизаторы: главная», 29.12.2026, 12:25.',
+      issuer: 'Чебурашка · Нейрокомьюнити ПРО',
+      img: 'img/award-2026-12-29-olesya.jpg'
+    }
+  ];
 
   var MONTHS = ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'];
 
@@ -990,7 +1048,7 @@ img { display: block; }
       var btn = el('button', 'row-btn');
       btn.type = 'button';
       btn.setAttribute('data-id', top.id);
-      btn.setAttribute('aria-label', 'Открыть награду: ' + top.nomination + ' — ' + p.name);
+      btn.setAttribute('aria-label', 'Открыть награду: ' + top.title + ' — ' + p.name);
 
       var rank = el('span', 'rank r' + (i + 1), String(i + 1));
       rank.setAttribute('aria-hidden', 'true');
@@ -1002,7 +1060,7 @@ img { display: block; }
       if (p.handle) topLine.appendChild(el('span', 'row-handle', p.handle));
       main.appendChild(topLine);
 
-      main.appendChild(el('span', 'row-award', TIERS[top.tier].label + ' · ' + top.nomination));
+      main.appendChild(el('span', 'row-award', TIERS[top.tier].label + ' · ' + top.title));
 
       var rs = el('span', 'row-reason');
       rs.appendChild(el('span', 'rz-label', 'За что: '));
@@ -1096,7 +1154,7 @@ img { display: block; }
 
       var open = el('button', 'award-open');
       open.type = 'button';
-      open.setAttribute('aria-label', 'Открыть награду: ' + a.nomination + ' — ' + a.person);
+      open.setAttribute('aria-label', 'Открыть награду: ' + a.title + ' — ' + a.person);
 
       var art = el('span', 'award-art');
       var img = el('img');
@@ -1110,7 +1168,7 @@ img { display: block; }
       var info = el('span', 'award-info');
       info.appendChild(el('span', 'award-name', a.person));
       if (a.handle && a.handleVerified) info.appendChild(el('span', 'award-handle', a.handle));
-      info.appendChild(el('span', 'award-nom', a.nomination));
+      info.appendChild(el('span', 'award-nom', a.title));
 
       var rs = el('span', 'award-reason');
       rs.appendChild(el('span', 'rz-label', 'За что: '));
@@ -1161,7 +1219,7 @@ img { display: block; }
     tierEl.className = 'tier-badge static ' + t.cls;
     tierEl.textContent = t.long;
     $('sheet-date').textContent = fmtDate(a.date);
-    $('sheet-nom').textContent = a.nomination;
+    $('sheet-nom').textContent = a.title;
     $('sheet-name').textContent = a.person;
 
     var h = $('sheet-handle');
@@ -1173,7 +1231,7 @@ img { display: block; }
       h.hidden = true;
     }
 
-    $('sheet-title').textContent = a.title;
+    $('sheet-title').textContent = a.nomination;
 
     var facts = $('sheet-facts');
     facts.textContent = '';
@@ -1282,8 +1340,8 @@ img { display: block; }
   /* ── Подпись для поста ────────────────────────────────── */
   function captionHead(a) {
     if (a.tier === 'legendary') return '🏆 ' + a.title + ' — «' + a.nomination + '»';
-    if (a.tier === 'rare') return '🎖️ Редкая ачивка «' + a.nomination + '»';
-    return '🎲 ' + a.nomination;
+    if (a.tier === 'rare') return '🎖️ Редкая ачивка «' + a.title + '»';
+    return '🎲 Серийная ачивка «' + a.title + '»';
   }
 
   function captionFor(a) {
