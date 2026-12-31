@@ -39,6 +39,27 @@ self.addEventListener('fetch', function (event) {
   try { url = new URL(req.url); } catch (e) { return; }
   if (url.origin !== self.location.origin) return;
 
+  /* Страница: при сети — свежая версия, без сети — из кэша. */
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      fetch(req).then(function (resp) {
+        if (resp && resp.ok) {
+          var copy = resp.clone();
+          caches.open(CACHE).then(function (cache) {
+            cache.put('./index.html', copy);
+          });
+        }
+        return resp;
+      }).catch(function () {
+        return caches.match('./index.html').then(function (cached) {
+          return cached || caches.match('./');
+        });
+      })
+    );
+    return;
+  }
+
+  /* Манифест и иконки: сначала из кэша, при промахе — из сети. */
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then(function (cached) {
       if (cached) return cached;
@@ -48,8 +69,6 @@ self.addEventListener('fetch', function (event) {
           caches.open(CACHE).then(function (cache) { cache.put(req, copy); });
         }
         return resp;
-      }).catch(function () {
-        return caches.match('./index.html');
       });
     })
   );
