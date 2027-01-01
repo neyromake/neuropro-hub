@@ -1238,6 +1238,7 @@ const S = {
 let lastRate = null;      /* лимиты GitHub, только в памяти текущей сессии */
 let pendingAnim = true;   /* проиграть анимацию появления карточек при следующей отрисовке */
 let activeSheet = null;
+let copyReturnSheet = null;   /* куда вернуть шторку после закрытия окна копирования (например, 'search' после «✍️ Пост») */
 
 function sanitizeGhf(g) {
   const out = Object.assign({}, DEF_GHF, asObj(g));
@@ -1614,10 +1615,11 @@ async function copyDigest() {
   return ok;
 }
 /* ручное копирование: экран, где буфер обмена закрыт (например, приложение на телефоне) */
-function showCopySheet(text, note, title) {
+function showCopySheet(text, note, title, backTo) {
   const ta = $('#copyArea'); if (ta) ta.value = text;
   const h = $('#h-copy'); if (h) h.textContent = title || '📋 Дайджест';
   setMsg($('#copyMsg'), note || '', note ? 'warn' : '');
+  copyReturnSheet = backTo || null;
   openSheet('copy');
   setTimeout(() => { try { if (ta) { ta.scrollTop = 0; } } catch (e) {} }, 360);
 }
@@ -2183,45 +2185,68 @@ function orReasoningErr(d) {
   const s = isStr(em) ? em : JSON.stringify(em || d || '');
   return /reasoning/i.test(String(s));
 }
+/* Ответ модели пригоден? Пустой текст, утёкшие в content «размышления» и (для JSON-режима) неразбираемый JSON — брак. */
+function orAcceptable(d, opts) {
+  const msg = d && d.choices && d.choices[0] && d.choices[0].message;
+  const txt = msg && msg.content;
+  if (!isStr(txt) || !txt.trim()) return null;
+  if (looksLikeLeakedReasoning(txt)) return null;
+  if (opts && opts.json && !extractJsonValues(txt).length) return null;
+  return String(txt);
+}
+function orCleanOut(txt, opts) {
+  if (opts && opts.raw) return String(txt).trim();
+  return String(txt).replace(/\*\*/g, '').replace(/^#+\s*/gm, '').trim();
+}
 async function orChat(messages, opts) {
   opts = opts || {};
   const key = keyOf('openrouter'); if (!key) throw new Error('не добавлен ключ OpenRouter');
   const model = opts.model || modelOf();
   const base = { model: model, messages: messages, temperature: opts.temperature != null ? opts.temperature : 0.3, max_tokens: opts.maxTokens || 400 };
-  /* reasoning-модели OpenRouter иначе съедают весь бюджет токенов на размышления и отдают пустой content */
-  const payload = Object.assign({}, base, opts.noReasoning ? {} : { reasoning: { max_tokens: 64 } });
   const headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key, 'X-Title': 'My Mini Radar' };
   const call = body => apiFetch('https://openrouter.ai/api/v1/chat/completions', { method: 'POST', headers: headers, body: JSON.stringify(body) }, { timeout: opts.timeout || 60000 });
-  let used = payload;
-  let r = await call(used);
-  let d = await r.json().catch(() => null);
-  /* совместимость: не-reasoning модели могут не принимать поле reasoning → 400 → один повтор без него */
-  if (r.status === 400 && used.reasoning && orReasoningErr(d)) {
-    used = base;
-    r = await call(used);
-    d = await r.json().catch(() => null);
+  const post = async body => { const r = await call(body); const d = await r.json().catch(() => null); return { r: r, d: d }; };
+  const pause = () => new Promise(res => setTimeout(res, opts.retryDelay != null ? opts.retryDelay : 1500));
+
+  /* Попытка 1 — как в v1: reasoning.max_tokens = 64 (чтобы reasoning-модели не уходили целиком в пустой content). */
+  let used = Object.assign({}, base, opts.noReasoning ? {} : { reasoning: { max_tokens: 64 } });
+  let { r, d } = await post(used);
+  let plainBase = !!opts.noReasoning;
+  /* Совместимость: не-reasoning модели могут не принимать поле reasoning → 400 → один повтор БЕЗ него. */
+  if (r.status === 400 && used.reasoning && orReasoningErr(d)) { used = base; plainBase = true; ({ r, d } = await post(used)); }
+  if (r.status === 429) { await pause(); ({ r, d } = await post(used)); }
+
+  if (r.ok) {
+    const txt = orAcceptable(d, opts);
+    if (txt) return orCleanOut(txt, opts);
+    /* Брак: пусто / «размышления» утекли в content (мал бюджет 64) / JSON не собрался.
+       Повторяем с выключенным reasoning: у reasoning-моделей (nemotron и др.) это даёт чистый ответ,
+       платные модели (gpt-4o-mini, deepseek-chat, gemini-flash-lite) это поле принимают. */
+    if (!plainBase) {
+      const off = Object.assign({}, base, { reasoning: { enabled: false } });
+      let a = await post(off);
+      if (a.r.status === 400) a = await post(base);                 /* модель не знает enabled:false → совсем без поля */
+      if (a.r.status === 429) { await pause(); a = await post(off); }
+      if (a.r.ok) {
+        const t2 = orAcceptable(a.d, opts);
+        if (t2) return orCleanOut(t2, opts);
+        const m2 = a.d && a.d.choices && a.d.choices[0] && a.d.choices[0].message;
+        const raw2 = m2 && m2.content;
+        if (isStr(raw2) && raw2.trim()) return orCleanOut(String(raw2), opts);
+      }
+    }
+    /* Ни одна попытка не дала чистого ответа — отдаём, что было (лучше, чем ничего) или честную ошибку. */
+    const m1 = d && d.choices && d.choices[0] && d.choices[0].message;
+    const t1 = m1 && m1.content;
+    if (isStr(t1) && t1.trim()) return orCleanOut(String(t1), opts);
+    const rs1 = m1 && (m1.reasoning || m1.reasoning_content);
+    throw new Error(rs1 ? 'модель вернула пустой текст — всё ушло в размышления. Выберите другую модель в «🔑 Ключи»' : 'модель вернула пустой ответ');
   }
-  if (r.status === 429) {
-    /* бесплатные модели иногда заняты — один мягкий повтор через ~1,5 с */
-    await new Promise(res => setTimeout(res, opts.retryDelay != null ? opts.retryDelay : 1500));
-    r = await call(used);
-    d = await r.json().catch(() => null);
-  }
-  if (!r.ok) {
-    const em = d && d.error && (d.error.message || d.error);
-    if (r.status === 429) throw new Error('бесплатная модель сейчас перегружена (429) — попробуйте через минуту или выберите другую в «🔑 Ключи»' + (isStr(em) ? ' · ' + em : ''));
-    if (r.status === 401) throw new Error('OpenRouter не принял ключ (401) — проверьте ключ в «🔑 Ключи»');
-    if (r.status === 402) throw new Error('на балансе OpenRouter закончились кредиты (402) — пополните или выберите бесплатную модель с пометкой :free');
-    throw new Error(isStr(em) ? em : ('OpenRouter ответил ' + r.status));
-  }
-  const msg = d && d.choices && d.choices[0] && d.choices[0].message;
-  const txt = msg && msg.content;
-  if (!txt) {
-    const rs = msg && (msg.reasoning || msg.reasoning_content);
-    throw new Error(rs ? 'модель вернула пустой текст — всё ушло в размышления. Выберите другую модель в «🔑 Ключи»' : 'модель вернула пустой ответ');
-  }
-  if (opts.raw) return String(txt).trim();
-  return String(txt).replace(/\*\*/g, '').replace(/^#+\s*/gm, '').trim();
+  const em = d && d.error && (d.error.message || d.error);
+  if (r.status === 429) throw new Error('бесплатная модель сейчас перегружена (429) — попробуйте через минуту или выберите другую в «🔑 Ключи»' + (isStr(em) ? ' · ' + em : ''));
+  if (r.status === 401) throw new Error('OpenRouter не принял ключ (401) — проверьте ключ в «🔑 Ключи»');
+  if (r.status === 402) throw new Error('на балансе OpenRouter закончились кредиты (402) — пополните или выберите бесплатную модель с пометкой :free');
+  throw new Error(isStr(em) ? em : ('OpenRouter ответил ' + r.status));
 }
 /* некоторые бесплатные модели сначала повторяют поля запроса («Заголовок: …», «Источник: …») — отрезаем этот мусор */
 function cleanSummaryText(raw) {
@@ -2471,7 +2496,7 @@ async function ghFetch(url, resource, extraHeaders) {
 }
 
 /* ---------- поиск репозиториев: модели, запросы, пагинация ---------- */
-let repoSearch = { q: '', items: [], loading: false, shown: false, seq: 0, page: 1, totalCount: 0, hasMore: false, hiddenArch: 0, lastQuery: '', kind: 'normal', gem: null, smartFrom: '', smartTo: '', moreLoading: false };
+let repoSearch = { q: '', items: [], loading: false, shown: false, seq: 0, page: 1, totalCount: 0, hasMore: false, hiddenArch: 0, lastQuery: '', kind: 'normal', gem: null, smartFrom: '', smartTo: '', smartFailed: false, moreLoading: false };
 let searchTimer = null;
 
 function normSearchItem(it) {
@@ -2604,7 +2629,7 @@ async function searchRepos(qRaw, opts) {
   if (!q && !trend && !gems) { setRepoStatus('Введите тему или включите «🔥 Взлетают» или «🎲 Жемчужины» — и нажмите «Найти».', ''); repoSearch.items = []; repoSearch.hasMore = false; renderRepoResults(); return { ok: false }; }
   const seq = ++repoSearch.seq;
   repoSearch.loading = true; repoSearch.shown = true; repoSearch.items = []; repoSearch.hasMore = false; repoSearch.page = 1; repoSearch.totalCount = 0; repoSearch.hiddenArch = 0; repoSearch.moreLoading = false;
-  repoSearch.kind = gems ? 'gems' : 'normal'; repoSearch.gem = null; repoSearch.smartFrom = ''; repoSearch.smartTo = '';
+  repoSearch.kind = gems ? 'gems' : 'normal'; repoSearch.gem = null; repoSearch.smartFrom = ''; repoSearch.smartTo = ''; repoSearch.smartFailed = false;
   setQueryChip('');
   renderRepoResults();
   setRepoStatus(gems ? '🎲 Кручу жемчужины — ищу скрытые проекты…' : ('Ищу репозитории' + (q ? ' по теме «' + q + '»' : ' — что взлетает') + '…'), '');
@@ -2616,6 +2641,7 @@ async function searchRepos(qRaw, opts) {
       const tr = await translateToGithubQuery(q);
       if (seq !== repoSearch.seq) return { ok: false, stale: true };
       if (tr && tr !== q) { qEff = tr; repoSearch.smartFrom = q; repoSearch.smartTo = tr; setQueryChip(tr, 'smart'); }
+      else if (!tr) { repoSearch.smartFailed = true; }
     }
     let query;
     if (gems) { const gem = nextGemPick(); repoSearch.gem = gem; query = buildGemQuery(gem, f); setQueryChip(query, 'gem'); }
@@ -2633,7 +2659,7 @@ async function searchRepos(qRaw, opts) {
     repoSearch.items = d.items; repoSearch.page = 1; repoSearch.totalCount = d.totalCount; repoSearch.hiddenArch = d.hiddenArch;
     repoSearch.hasMore = d.rawCount >= REPO_PAGE_SIZE && REPO_PAGE_SIZE < Math.min(d.totalCount, 1000);
     if (!d.items.length && !repoSearch.hiddenArch && !repoSearch.hasMore) {
-      setRepoStatus(gems ? ('🎲 В подборке topic:' + repoSearch.gem.topic + ' · ' + repoSearch.gem.band + ' ничего не нашлось — нажмите «Найти», радар крутанёт следующую.') : ('По запросу «' + (q || 'взлетающие') + '» ничего не нашлось — попробуйте короче: например mcp, agent или voice.'), 'warn');
+      setRepoStatus(gems ? ('🎲 В подборке topic:' + repoSearch.gem.topic + ' · ' + repoSearch.gem.band + ' ничего не нашлось — нажмите «Найти», радар крутанёт следующую.') : (repoSearch.smartFailed ? 'Не удалось перевести запрос через OpenRouter — ищем как есть, но по-русски GitHub почти ничего не находит. Попробуйте английские слова: mcp, agent, voice.' : ('По запросу «' + (q || 'взлетающие') + '» ничего не нашлось — попробуйте короче: например mcp, agent или voice.')), 'warn');
     } else {
       const s = searchStatusSummary(d, 1);
       setRepoStatus((opts.note ? opts.note + '. ' : '') + s + '. Нажмите «+ Отслеживать», чтобы следить за релизами.', 'ok');
@@ -2930,31 +2956,96 @@ function renderPresets() {
   box.innerHTML = PRESET_GROUPS.map(g => `<div class="preset-group"><div class="preset-title">${esc(g.title)}</div><div class="preset-chips">${g.items.map((it, i) => `<button class="qchip preset-chip" type="button" data-preset="${esc(g.key)}:${i}">${esc(it.label)}</button>`).join('')}</div></div>`).join('');
 }
 
-/* ---------- устойчивый разбор JSON от модели (markdown-фенсы, текст вокруг) ---------- */
-function parseJsonLoose(raw) {
-  if (raw == null) return null;
-  let s = String(raw).trim();
-  if (!s) return null;
-  s = s.replace(/```[a-zA-Z]*/g, '').replace(/```/g, '').trim();
-  try { return JSON.parse(s); } catch (e) {}
-  const starts = [];
-  const i1 = s.indexOf('['); if (i1 >= 0) starts.push(i1);
-  const i2 = s.indexOf('{'); if (i2 >= 0) starts.push(i2);
-  starts.sort((a, b) => a - b);
-  for (const i of starts) {
-    const open = s[i]; const close = open === '[' ? ']' : '}';
-    const j = s.lastIndexOf(close);
-    if (j > i) { try { return JSON.parse(s.slice(i, j + 1)); } catch (e) {} }
+/* ---------- устойчивый разбор JSON от модели (markdown-фенсы, текст вокруг, несколько JSON подряд) ---------- */
+function scanJsonEnd(s, start) {
+  const open = s[start]; const close = open === '{' ? '}' : ']';
+  let depth = 0; let inStr = false; let esc = false;
+  for (let i = start; i < s.length; i++) {
+    const c = s[i];
+    if (inStr) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === '"') inStr = false; continue; }
+    if (c === '"') { inStr = true; continue; }
+    if (c === open) depth++;
+    else if (c === close) { depth--; if (depth === 0) return i; }
+  }
+  return -1;
+}
+function extractJsonValues(raw) {
+  if (raw == null) return [];
+  const s = String(raw).replace(/```[a-zA-Z]*/g, ' ').replace(/```/g, ' ');
+  const out = []; let i = 0;
+  while (i < s.length) {
+    const ch = s[i];
+    if (ch === '[' || ch === '{') {
+      const end = scanJsonEnd(s, i);
+      if (end > i) { try { out.push(JSON.parse(s.slice(i, end + 1))); i = end + 1; continue; } catch (e) {} }
+    }
+    i++;
+  }
+  return out;
+}
+function parseJsonLoose(raw) { const v = extractJsonValues(raw); return v.length ? v[0] : null; }
+function pickJsonArray(vals) {
+  const arrays = [];
+  for (const v of vals) {
+    if (Array.isArray(v)) arrays.push(v);
+    else if (v && typeof v === 'object') { for (const k of Object.keys(v)) { if (Array.isArray(v[k])) { arrays.push(v[k]); break; } } }
+  }
+  if (!arrays.length) return null;
+  if (arrays.length === 1) return arrays[0];
+  const flat = []; for (const a of arrays) for (const x of a) flat.push(x);
+  return flat;
+}
+function pickJsonObject(vals) {
+  for (const v of vals) {
+    if (v && typeof v === 'object' && !Array.isArray(v)) {
+      const ks = Object.keys(v);
+      if (ks.length === 1 && v[ks[0]] && typeof v[ks[0]] === 'object' && !Array.isArray(v[ks[0]])) return v[ks[0]];
+      return v;
+    }
+    if (Array.isArray(v)) { for (const x of v) if (x && typeof x === 'object' && !Array.isArray(x)) return x; }
+  }
+  return null;
+}
+/* «Размышления» модели, утёкшие в content (бывает у бесплатных reasoning-моделей при малом reasoning-бюджете) */
+function looksLikeLeakedReasoning(t) {
+  const s = String(t || '');
+  if (!s) return false;
+  if (/<think>|<\/think>|thinking process|here['’]s a thinking|let me (think|analy[sz]e|count|check|consider|see)\b|the user (wants|asks|is asking|says)\b|analy[sz]e the (request|repository|task|user)|^\s*(?:\d+\.\s*)?\*\*(analy[sz]e|identify|understand|determine|break down|constraints?|key points|requirements?)\b/im.test(s)) return true;
+  if (/^\s*(?:we need to|i need to|i should|i'll (?:pick|choose|write|create))\b|\(i'll pick\b|fits \d+[-–]\d+ range/i.test(s)) return true;
+  return false;
+}
+/* JSON-режим: orChat с проверкой разбора + одна попытка «строгий JSON» */
+async function orJsonChat(system, user, opts, kind) {
+  opts = Object.assign({ maxTokens: 500, temperature: 0.2 }, opts || {});
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const sys = attempt === 0 ? system : (system + '\n\nВАЖНО: предыдущий ответ не удалось разобрать как JSON. Верни ТОЛЬКО валидный JSON — без markdown, без пояснений и без текста до или после.');
+    let raw;
+    try { raw = await orChat([{ role: 'system', content: sys }, { role: 'user', content: user }], Object.assign({}, opts, { raw: true, json: true })); }
+    catch (e) { if (attempt === 1) throw e; continue; }
+    const vals = extractJsonValues(raw);
+    const val = kind === 'object' ? pickJsonObject(vals) : pickJsonArray(vals);
+    if (val) return val;
   }
   return null;
 }
 function asOwnerRepo(v) { return isStr(v) && /^[\w.-]+\/[\w.-]+$/.test(v.trim()) ? v.trim() : ''; }
 
 /* ---------- OpenRouter-обёртки для ИИ-поиска ---------- */
+function validGhQueryOut(s) {
+  const line = String(s || '').split('\n').map(x => x.trim()).filter(Boolean)[0] || '';
+  const out = line.replace(/^(query|запрос)\s*:\s*/i, '').replace(/^["'`«»]+|["'`«»]+$/g, '').trim();
+  if (!out || out.length > 160) return '';
+  if (/[А-Яа-яЁё]/.test(out)) return '';
+  if (/\*\*|thinking|analy[sz]e|here's/i.test(out)) return '';
+  if (!/[a-zA-Z]/.test(out)) return '';
+  return out;
+}
+/* Возвращает английский GitHub-запрос или '' — если модель не смогла (тогда ищем исходной фразой). */
 async function translateToGithubQuery(query) {
-  if (!CYR_RE.test(String(query || ''))) return String(query || '');
+  const q = String(query || '');
+  if (!CYR_RE.test(q)) return q;
   const recentISO = isoDaysAgo(180);
-  const sys = 'You are a GitHub repository search query translator. The user message is a natural language request (often Russian, sometimes with filler words). Output the OPTIMAL GitHub repository search query in English.\n' +
+  const sys1 = 'You are a GitHub repository search query translator. The user message is a natural language request (often Russian, sometimes with filler words). Output the OPTIMAL GitHub repository search query in English.\n' +
     'RULES:\n' +
     '- Output ONLY the query — no quotes, no explanation, no markdown.\n' +
     '- Drop polite/filler/command words (найди, покажи, пожалуйста, мне, репозиторий/репозитории, find, search, please, for); keep only the core topic as concise English keywords.\n' +
@@ -2968,12 +3059,20 @@ async function translateToGithubQuery(query) {
     '  "найди пять самых звёздных репозиториев" → stars:>50000\n' +
     '  "покажи популярные проекты по питону" → language:python stars:>5000\n' +
     '  "игровой движок на Rust" → game engine rust';
+  const sys2 = 'Translate the user\'s Russian phrase into short English keywords for a GitHub repository search (2–5 words). Answer with ONLY those English keywords in Latin letters — no Russian words, no quotes, no explanation.\n' +
+    'Examples:\n' +
+    '  «библиотека для парсинга HTML на Python» → html parser python\n' +
+    '  «нейросеть для генерации видео» → ai video generation\n' +
+    '  «игровой движок на Rust» → game engine rust';
   try {
-    const raw = await orChat([{ role: 'system', content: sys }, { role: 'user', content: String(query) }], { maxTokens: 400, temperature: 0.1 });
-    const line = String(raw || '').split('\n').map(s => s.trim()).filter(Boolean)[0] || '';
-    const out = line.replace(/^(query|запрос)\s*:\s*/i, '').replace(/^["'`«»]+|["'`«»]+$/g, '').trim();
-    return out ? out.slice(0, 200) : String(query);
-  } catch (e) { return String(query); }
+    const raw1 = await orChat([{ role: 'system', content: sys1 }, { role: 'user', content: q }], { maxTokens: 400, temperature: 0.1 });
+    const o1 = validGhQueryOut(raw1);
+    if (o1) return o1;
+    const raw2 = await orChat([{ role: 'system', content: sys2 }, { role: 'user', content: q }], { maxTokens: 400, temperature: 0.1 });
+    const o2 = validGhQueryOut(raw2);
+    if (o2) return o2;
+  } catch (e) {}
+  return '';
 }
 
 async function taskSearchQueries(task) {
@@ -2984,8 +3083,7 @@ async function taskSearchQueries(task) {
     'Без воды (не лепи tool/app/ai без нужды). Без квалификаторов stars:. Верни ТОЛЬКО JSON-массив строк, без markdown.\n' +
     'Пример: задача «парсить PDF и доставать таблицы на Python» → ["pdf table extraction","pdf parser","pdfplumber","camelot"]\n' +
     'Пример: задача «распознать речь офлайн на русском» → ["speech recognition","offline speech to text","vosk","whisper"]';
-  const raw = await orChat([{ role: 'system', content: sys }, { role: 'user', content: task }], { maxTokens: 400, temperature: 0.2, raw: true });
-  const arr = parseJsonLoose(raw);
+  const arr = await orJsonChat(sys, task, { maxTokens: 400, temperature: 0.2 }, 'array');
   if (!Array.isArray(arr)) return [];
   return arr.filter(s => isStr(s) && s.trim().length > 0).map(s => s.trim().slice(0, 80)).slice(0, 4);
 }
@@ -3000,8 +3098,7 @@ async function rankReposForTask(task, candidates, count) {
     'Мелкий репо (единицы-десятки звёзд) бери, только если он реально уникален для задачи; иначе предпочти зрелый аналог из списка.\n' +
     'Отсекай не по теме, дубли и заброшенные. Для каждого — короткая (до 8 слов) причина по-русски, ЧЕМ полезен.\n' +
     'Бери ТОЛЬКО индексы из списка. Верни ТОЛЬКО JSON-массив без markdown: [{"index":<число>,"reason":"<коротко по-русски>"}]';
-  const raw = await orChat([{ role: 'system', content: sys }, { role: 'user', content: 'Задача: ' + task + '\n\nКандидаты:\n' + list }], { maxTokens: 500, temperature: 0.2, raw: true });
-  const arr = parseJsonLoose(raw);
+  const arr = await orJsonChat(sys, 'Задача: ' + task + '\n\nКандидаты:\n' + list, { maxTokens: 600, temperature: 0.2 }, 'array');
   if (!Array.isArray(arr)) return [];
   const out = [];
   for (const x of arr) {
@@ -3019,8 +3116,7 @@ async function findOssAlternatives(saas) {
   const sys = 'Пользователь называет платный SaaS/инструмент. Определи, что он делает, и предложи, как найти его ЛУЧШИЕ self-hosted open-source аналоги на GitHub.\n' +
     'Верни ТОЛЬКО JSON: {"what":"<что делает сервис, одна фраза по-русски>","queries":["<англ. поисковый запрос по GitHub>", ...]}\n' +
     '2–4 запроса, каждый нацелен на реальные open-source альтернативы (можно qualifiers: topic:, stars:>, language:). Без markdown, без пояснений.';
-  const raw = await orChat([{ role: 'system', content: sys }, { role: 'user', content: saas }], { maxTokens: 400, temperature: 0.2, raw: true });
-  const o = parseJsonLoose(raw);
+  const o = await orJsonChat(sys, saas, { maxTokens: 400, temperature: 0.2 }, 'object');
   if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
   const what = typeof o.what === 'string' ? o.what.trim().slice(0, 200) : '';
   const queries = Array.isArray(o.queries) ? o.queries.filter(q => isStr(q) && q.trim()).map(q => q.trim().slice(0, 80)).slice(0, 4) : [];
@@ -3034,8 +3130,7 @@ async function ideaSearchQueries(idea) {
     'идея «по скриншоту дизайна генерит React-компонент» → ["screenshot to code","screenshot to react","design to code"]\n' +
     'идея «бот, который по голосу делает карусель для LinkedIn» → ["linkedin carousel","voice to post","carousel maker"]\n' +
     'идея «self-hosted менеджер паролей» → ["password manager","self-hosted password manager"]';
-  const raw = await orChat([{ role: 'system', content: sys }, { role: 'user', content: idea }], { maxTokens: 400, temperature: 0.2, raw: true });
-  const arr = parseJsonLoose(raw);
+  const arr = await orJsonChat(sys, idea, { maxTokens: 400, temperature: 0.2 }, 'array');
   if (!Array.isArray(arr)) return [];
   return arr.filter(s => isStr(s) && s.trim().length > 0).map(s => s.trim().slice(0, 80)).slice(0, 4);
 }
@@ -3053,8 +3148,7 @@ async function assessIdeaCompetition(idea, candidates) {
     '• taken — есть ≥2 аналога с >1000★, ИЛИ хотя бы один зрелый с >5000★.\n' +
     '• niche — релевантные аналоги есть, но все НИЖЕ ~1000★ (прототипы, пет-проекты на десятки-сотни звёзд), или их мало.\n' +
     '• open — релевантных аналогов почти/совсем нет.';
-  const raw = await orChat([{ role: 'system', content: sys }, { role: 'user', content: 'Идея: ' + idea + '\n\nКандидаты:\n' + list }], { maxTokens: 600, temperature: 0.2, raw: true });
-  const o = parseJsonLoose(raw);
+  const o = await orJsonChat(sys, 'Идея: ' + idea + '\n\nКандидаты:\n' + list, { maxTokens: 600, temperature: 0.2 }, 'object');
   if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
   const level = (o.level === 'taken' || o.level === 'open') ? o.level : 'niche';
   const summary = typeof o.summary === 'string' ? o.summary.trim().slice(0, 600) : '';
@@ -3068,8 +3162,7 @@ async function similarReposAI(full, desc) {
   const sys = 'Пользователь смотрит GitHub-репозиторий и хочет найти ПРЯМЫЕ АНАЛОГИ / КОНКУРЕНТЫ — проекты, которые решают ТУ ЖЕ задачу (альтернативы, из которых выбирают). Назови 6–8 самых известных прямых аналогов в формате owner/repo — точные, реально существующие на GitHub.\n' +
     'ВАЖНО: соблюдай ТИП проекта. Курс/обучалка → другие КУРСЫ; библиотека/фреймворк → другие БИБЛИОТЕКИ; приложение/инструмент → другие ПРИЛОЖЕНИЯ; awesome-список → другие СПИСКИ. Не подменяй курс фреймворком.\n' +
     'НЕ включай сам этот репозиторий и его форки. НЕ выдумывай несуществующие. Верни ТОЛЬКО JSON-массив строк "owner/repo", без markdown.';
-  const raw = await orChat([{ role: 'system', content: sys }, { role: 'user', content: 'Репозиторий: ' + full + '\nОписание: ' + (desc || '—') }], { maxTokens: 400, temperature: 0.2, raw: true });
-  const arr = parseJsonLoose(raw);
+  const arr = await orJsonChat(sys, 'Репозиторий: ' + full + '\nОписание: ' + (desc || '—'), { maxTokens: 400, temperature: 0.2 }, 'array');
   if (!Array.isArray(arr)) return [];
   const out = [];
   for (const v of arr) {
@@ -3273,7 +3366,7 @@ async function doRepoPost(full, desc, topics) {
     const post = await repoToPostAI(full, desc, readme);
     if (!post) throw new Error('модель вернула пустой черновик');
     window.__mmrLastPost = post;
-    showCopySheet(post, 'Черновик от OpenRouter — проверьте факты и добавьте ссылку перед публикацией.', '✍️ Пост для Telegram');
+    showCopySheet(post, 'Черновик от OpenRouter — проверьте факты и добавьте ссылку перед публикацией.', '✍️ Пост для Telegram', 'search');
     return { ok: true, post: post };
   } catch (e) {
     toast('Пост не получился: ' + errText(e));
@@ -3601,11 +3694,15 @@ function openSheet(name) {
 function closeSheet(instant) {
   const scrim = $('#scrim');
   if (!activeSheet) { if (scrim) scrim.hidden = true; return; }
+  const wasName = activeSheet.name;
   const sh = activeSheet.el;
   sh.classList.remove('open'); if (scrim) scrim.classList.remove('open');
   activeSheet = null; document.body.classList.remove('has-sheet');
-  if (instant) { if (scrim) scrim.hidden = true; sh.hidden = true; return; }
-  setTimeout(() => { if (!activeSheet) { if (scrim) scrim.hidden = true; sh.hidden = true; } }, 320);
+  /* окно копирования, открытое поверх другой шторки (например, «✍️ Пост» из поиска), возвращает назад */
+  let back = null;
+  if (wasName === 'copy') { back = copyReturnSheet; copyReturnSheet = null; }
+  if (instant) { if (scrim) scrim.hidden = true; sh.hidden = true; if (back) setTimeout(() => { if (!activeSheet) openSheet(back); }, 0); return; }
+  setTimeout(() => { if (!activeSheet) { if (scrim) scrim.hidden = true; sh.hidden = true; if (back && !activeSheet) openSheet(back); } }, 320);
 }
 
 /* ---------- тема ---------- */
@@ -3812,7 +3909,7 @@ function init() {
     ghCheckToken: ghCheckToken, fetchLanguages: fetchLanguages, langBarHTML: langBarHTML, loadMoreRepos: loadMoreRepos,
     GEM_TOPICS: GEM_TOPICS, GEM_BANDS: GEM_BANDS, PRESET_GROUPS: PRESET_GROUPS, presetByKey: presetByKey, nextGemPick: nextGemPick, peekNextGem: peekNextGem,
     normSearchItem: normSearchItem, ghSearchURL: ghSearchURL, fmtAgo: fmtAgo, similarFallbackQuery: similarFallbackQuery, findRepoItem: findRepoItem,
-    orChat: orChat, parseJsonLoose: parseJsonLoose, translateToGithubQuery: translateToGithubQuery,
+    orChat: orChat, orJsonChat: orJsonChat, parseJsonLoose: parseJsonLoose, extractJsonValues: extractJsonValues, looksLikeLeakedReasoning: looksLikeLeakedReasoning, orAcceptable: orAcceptable, translateToGithubQuery: translateToGithubQuery, validGhQueryOut: validGhQueryOut,
     taskSearchQueries: taskSearchQueries, rankReposForTask: rankReposForTask, findOssAlternatives: findOssAlternatives,
     ideaSearchQueries: ideaSearchQueries, assessIdeaCompetition: assessIdeaCompetition, similarReposAI: similarReposAI, repoToPostAI: repoToPostAI,
     aiTaskSearch: aiTaskSearch, aiOssSearch: aiOssSearch, aiIdeaCheck: aiIdeaCheck, aiState: aiState, openSimilar: openSimilar, doRepoPost: doRepoPost,
