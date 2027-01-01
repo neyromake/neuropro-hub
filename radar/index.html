@@ -2389,6 +2389,7 @@ function orAcceptable(d, opts) {
   const txt = msg && msg.content;
   if (!isStr(txt) || !txt.trim()) return null;
   if (looksLikeLeakedReasoning(txt)) return null;
+  if (looksLikePromptEcho(txt)) return null;
   /* просили по-русски (выжимка, README, пост), а пришла английская «каша» / обрывки мыслей — брак, будет повтор с reasoning.enabled=false */
   if (opts && opts.lang === 'ru' && String(txt).trim().length > 70 && cyrShare(txt) < 0.3) return null;
   if (opts && opts.json && !extractJsonValues(txt).length) return null;
@@ -2439,14 +2440,15 @@ async function orChat(messages, opts) {
         }
         const m2 = a.d && a.d.choices && a.d.choices[0] && a.d.choices[0].message;
         const raw2 = m2 && m2.content;
-        if (isStr(raw2) && raw2.trim()) return orCleanOut(String(raw2), opts);
+        if (isStr(raw2) && raw2.trim() && !looksLikePromptEcho(raw2)) return orCleanOut(String(raw2), opts);
       }
     }
     /* Ни одна попытка не дала чистого ответа — отдаём, что было (лучше, чем ничего) или честную ошибку. */
     const m1 = d && d.choices && d.choices[0] && d.choices[0].message;
     const t1 = m1 && m1.content;
-    if (isStr(t1) && t1.trim()) return orCleanOut(String(t1), opts);
+    if (isStr(t1) && t1.trim() && !looksLikePromptEcho(t1)) return orCleanOut(String(t1), opts);
     const rs1 = m1 && (m1.reasoning || m1.reasoning_content);
+    if (isStr(t1) && t1.trim()) throw new Error('модель повторила инструкцию вместо ответа — попробуйте ещё раз или выберите другую модель в «🔑 Ключи»');
     throw new Error(rs1 ? 'модель вернула пустой текст — всё ушло в размышления. Выберите другую модель в «🔑 Ключи»' : 'модель вернула пустой ответ');
   }
   const em = d && d.error && (d.error.message || d.error);
@@ -3228,6 +3230,12 @@ function looksLikeLeakedReasoning(t) {
   if (/^\s*\d+\.\s+[A-Z][A-Za-z&\/ +._-]{2,48}:\s*$/m.test(s)) return true;
   if (/\bline\s+\d+\s*(?:\(|:|—|-)/i.test(s)) return true;
   return false;
+}
+/* Модель повторила инструкцию из промпта вместо ответа («Суть: одно-два предложения, что это такое…» — живой случай на nemotron free) */
+function looksLikePromptEcho(t) {
+  const s = String(t || '');
+  if (!s) return false;
+  return /одно-два предложения, что это такое|одна конкретная мысль, как это применить|вайбкодер, автоматизатор|не повторяя заголовок, источник|не больше 45 слов|не больше 35 слов|переведи по-русски в двух коротких предложениях|первая строка\s*[—-]\s*цепляющий|короткий хук \(1–2 предложения|одна строка «кому пригодится|3–5 тематических хэштегов|эмодзи\s*[—-]\s*умеренно/i.test(s);
 }
 /* JSON-режим: orChat с проверкой разбора + одна попытка «строгий JSON» */
 async function orJsonChat(system, user, opts, kind) {
