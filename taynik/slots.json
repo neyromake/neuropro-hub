@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "title": "Тайничок Чебурашки",
+  "tz": "Europe/Minsk (UTC+3)",
+  "openTime": "00:00:00+03:00",
+  "codeHint": "trim().toLowerCase(), NFC",
+  "slots": [
+    {
+      "id": 1,
+      "kind": "open",
+      "date": "2027-01-01",
+      "label": "Секрет #1 · Пятница 1 января",
+      "wait": "Откроется в пятницу, 1 января",
+      "dateLabel": "Пятница · 1 января",
+      "title": "Ежедневник 2027",
+      "summary": "Бумажная книга-планер с таймером фокуса, 6 темами и капсулой времени",
+      "url": "https://pro.neyroautomation.com/planner/",
+      "cta": "Открыть Ежедневник 2027",
+      "features": [
+        "6 тем бумаги — от крема до индиго с золотом",
+        "Цели на 4 сферы и умный ввод дел",
+        "Таймер фокуса на 25 и 40 минут",
+        "Ритуал «3 вопроса» и «Листок недели»",
+        "Капсула времени, карта года и открытка месяца",
+        "Записи хранятся только в вашем браузере"
+      ],
+      "note": {
+        "text": "ZIP-пакет со всем кодом и инструкцией для агента — в посте в «Нейроавтоматизаторах: главная»:",
+        "linkText": "открыть пост с ZIP-пакетом",
+        "url": "https://t.me/c/2457471533/1546/65984"
+      }
+    },
+    {
+      "id": 2,
+      "kind": "code",
+      "date": "2027-01-05",
+      "label": "Секрет #2 · Вторник 5 января",
+      "wait": "Откроется во вторник, 5 января",
+      "dateLabel": "Вторник · 5 января",
+      "prompt": "Печать уже можно снять — введите кодовое слово с эфира",
+      "codeHash": "2587f897a8bde9bf9d3ffcb8f47b634df14c380d7865234ae6967639ac43965e",
+      "sealed": {
+        "alg": "sha256-keystream-v1",
+        "kdf": "sha256-chain",
+        "salt": "noutkkwcHcojK2B53ttCCA==",
+        "iters": 10000,
+        "ct": "WScio9QObBunPS+GzS0RRpVmrMGnZjwgBDmuCLVFEs3LbsJTP94ZRFb2NvU3O01iJRWtuYu5TIuo7ggQKFzWstP/ScgyPVvqp+nwQ77wo83zwfUU0e4MUMVFCGC37kGbLHV3P5hMt4Lp81sFVE7miG7oInOlYaz7Dzzqm+8jOYtcX/DISDw9EDJcMdzveOi0NY8hkrrxR17jdC5jKB1g0442y4Z8WdyuVzaEJM7E6zGQjS4y05fbYuuBQugVLsaGNAgEbgONUnkNOK5ArTua8R3Vk45lR566+pEzH5p0uC39FikI1Aww4Zovvuc2lx5TEQ+WT6Pv72uQg+8QUxXaVI5b8qdkj0iN5g5TFXvIvFRSHFRqk7xyxCZ8imWEKAsjwG8INTfWwF+TqeYD8d3LDpjjkwv0AQQQnNE1oqM5CbmGoDq82c4V/ZQqmtUobrOEGjkIYC+FzXbKyT+/nPlFtwfJJcLoFKNDDtQU/5ui+VvMoHqbTv+8bHIVdU8Ylx3cajuFxT5rqCgUpyXb5xau4iafJX/yyRCTWPFB81IQl9DDFlsTDPj4xKkxXVObYbzPs1Q6drOj2h2gwhoLk2FH0kEHl016mo7yAPGm30cgE7I29g9g+xmUxGr9tV1gorBulEOENoKr3qjxZTV/wggt/W6E4kv9SGnfd/tLtWU1+EhWb6373YnJf3wkC6ba67al4CmBABRxpiUd+RxMmQZvBa9tok7j00jBQ/0/BYGOj/uYjpAAjdQaMOqpCE72UW5Z3SGUfl/3PnUxqtHNDVQnJ8LaqDxByns1UTJWoobexHDjqe5IOFMezeWHB0FXW/o/iHW7AFn7wBiKgH6qhCsYhqShAL4+5WwBI5nmCUNhvx3+3+aDVNSkMNPKTBCuNdvWKqU2GcaxNyXpOP9cBypfQ2yR61fTPQdMvJWNABo57Jwosvc/glvDYFWYg30TnZUjw7ddvmwIRn1MjNEI9PeYjdeWM4k8qH03xflJ8Ofvs20IHq7WZuDW/YZ7E0WKszL4n/bIzl/BKbDro+Yt8mN0F69oOkvAFT0a/QPPu+bAKn3Q6wt6Ynw="
+      }
+    },
+    {
+      "id": 3,
+      "kind": "soon",
+      "date": "2027-01-12",
+      "label": "Секрет #3 · Вторник 12 января",
+      "soonTitle": "Скоро",
+      "soonNote": "Вечеринка ИИ агентов 3.0"
+    },
+    {
+      "id": 4,
+      "kind": "soon",
+      "date": "2027-01-19",
+      "label": "Секрет #4 · Вторник 19 января",
+      "soonTitle": "Скоро"
+    },
+    {
+      "id": 5,
+      "kind": "soon",
+      "date": "2027-01-26",
+      "label": "Секрет #5 · Вторник 26 января",
+      "soonTitle": "Скоро"
+    }
+  ]
+}
