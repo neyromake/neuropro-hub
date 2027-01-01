@@ -626,18 +626,18 @@ body::before{
       iconHelp: !(g.iconHelp === false || g.iconHelp === 0 || g.iconHelp === 'false')
     };
   }
-  function formatOpensAt(iso) {
+  function formatOpensDay(iso) {
     if (!iso) return '';
     var d = new Date(iso);
     if (isNaN(d.getTime())) return '';
     try {
       var parts = new Intl.DateTimeFormat('ru-RU', {
-        timeZone: 'Europe/Minsk', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hour12: false
+        timeZone: 'Europe/Minsk', day: 'numeric', month: 'long'
       }).formatToParts(d);
       var o = {}, i;
       for (i = 0; i < parts.length; i++) o[parts[i].type] = parts[i].value;
-      if (!o.day || !o.month || !o.hour) return '';
-      return o.day + ' ' + o.month + ' в ' + o.hour + ':' + (o.minute || '00') + ' МСК';
+      if (!o.day || !o.month) return '';
+      return o.day + ' ' + o.month;
     } catch (e) { return ''; }
   }
   function rewardOf(slot, rec) {
@@ -656,7 +656,7 @@ body::before{
       summary: g.subtitle || '',
       features: Array.isArray(g.features) ? g.features : [],
       url: g.url || '',
-      cta: 'Открыть подарок',
+      cta: slot.cta || 'Открыть подарок',
       note: null,
       iconHelp: g.iconHelp !== false,
       downloadUrl: (rec && rec.downloadUrl && !stale) ? rec.downloadUrl : '',
@@ -1040,18 +1040,19 @@ body::before{
     var form = h('form', { 'class': 'code-form', novalidate: true }, row, err);
 
     var hint;
-    if (slot.verify === 'server') {
-      hint = h('p', { 'class': 'slot-sub' },
-        h('span', { 'class': 'hint', text: slot.hint || 'Введи кодовое слово из эфира, чтобы открыть подарок' }));
-    } else {
-      var chip = h('button', { 'class': 'word-chip', type: 'button', text: slot.word || '' });
+    if (slot.word) {
+      /* видимая подсказка-чипса (слот 01: слово «Чебурашка»): тап по слову — и форма уходит на проверку */
+      var chip = h('button', { 'class': 'word-chip', type: 'button', text: slot.word });
       chip.addEventListener('click', function () {
         if (btn.disabled) return;
-        input.value = slot.word || 'Чебурашка';
+        input.value = slot.word || '';
         try { btn.click(); } catch (e) { form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })); }
       });
       hint = h('p', { 'class': 'slot-sub' },
         h('span', { 'class': 'hint' }, slot.hintBefore || 'Введи кодовое слово ', chip, slot.hintAfter || ', чтобы открыть подарок'));
+    } else {
+      hint = h('p', { 'class': 'slot-sub' },
+        h('span', { 'class': 'hint', text: slot.hint || 'Введи кодовое слово из эфира, чтобы открыть подарок' }));
     }
     card.appendChild(hint);
     card.appendChild(h('div', { 'class': 'slot-action' }, form));
@@ -1150,8 +1151,8 @@ body::before{
         return;
       }
       if (e === 'not_open_yet') {
-        var when = formatOpensAt(data.opensAt) || slot.when || '';
-        fail(when ? ('Конверт ещё запечатан: слово откроется ' + when + '.') : 'Конверт ещё запечатан — слово откроется позднее.', true);
+        var day = formatOpensDay(data.opensAt) || formatOpensDay(slot.date ? (slot.date + 'T12:00:00+03:00') : '');
+        fail(day ? ('Конверт ещё запечатан — кодовое слово объявим на эфире ' + day + '.') : 'Конверт ещё запечатан — кодовое слово объявим на эфире.', true);
         return;
       }
       if (e === 'too_many_attempts') {
