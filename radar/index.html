@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Мини-радар">
-<title>Мой мини-радар</title>
+<title>Мой мини-радар v2</title>
 <script>
 (function(){try{var t=localStorage.getItem('mmr_theme')||'auto';var d=(t==='dark')||(t!=='light'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';}catch(e){}})();
 </script>
@@ -293,7 +293,7 @@
   .readme .rm-label{font-size:11.5px;font-weight:700;letter-spacing:.02em;color:var(--quiet)}
   .readme .rm-text{padding:6px 13px 12px;font-size:13px;line-height:1.55;color:var(--quiet);white-space:pre-wrap;overflow-wrap:anywhere}
   .readme .rm-sum{padding:0 13px 12px;font-size:13px;line-height:1.5;color:var(--text)}
-  .readme .rm-sum b{display:block;font-size:11.5px;font-weight:700;color:var(--key-text);margin-bottom:2px}\)
+  .readme .rm-sum b{display:block;font-size:11.5px;font-weight:700;color:var(--key-text);margin-bottom:2px}
 
   .summary{margin:0 0 11px;padding:11px 14px 12px;border-radius:var(--r-md);background:var(--key-soft);font-size:13.5px;line-height:1.55;color:var(--text)}
   .summary b{display:block;font-size:11.5px;font-weight:700;letter-spacing:.02em;color:var(--key-text);margin-bottom:3px}
@@ -527,6 +527,81 @@
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
   }
+
+  /* ============ v2: GitHub-поиск, ИИ-режимы, полоска языков ============ */
+  .badge-arch{display:inline-flex;align-items:center;padding:1px 7px;border-radius:6px;font-size:10.5px;font-weight:750;letter-spacing:.03em;line-height:1.55;color:var(--warn);background:var(--warn-soft);border:1px solid color-mix(in srgb,var(--warn) 32%,transparent)}
+  .card-metric .cf{color:var(--quiet);font-weight:650}
+
+  .bar-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+  @media (min-width:560px){ .bar-tools{grid-template-columns:repeat(3,minmax(0,1fr))} }
+  @media (min-width:700px){ .bar-tools{grid-template-columns:repeat(5,minmax(0,1fr))} }
+  @media (min-width:880px){ .bar-tools{display:flex} .tool{padding:8px 9px;font-size:12.5px;gap:5px} }
+
+  /* вкладки режимов поиска */
+  .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:5px;border-radius:16px;background:var(--fill);margin-bottom:14px}
+  @media (min-width:600px){ .seg{grid-template-columns:repeat(4,minmax(0,1fr))} }
+  .seg button{display:flex;align-items:center;justify-content:center;gap:4px;min-height:40px;padding:6px 6px;border-radius:12px;font-size:12.5px;font-weight:700;color:var(--quiet);line-height:1.2;white-space:nowrap;transition:background .16s,color .16s,box-shadow .16s}
+  .seg button:hover{color:var(--text)}
+  .seg button[aria-selected="true"]{background:var(--card);color:var(--text);box-shadow:0 1px 2px rgba(20,16,8,.12),0 8px 18px -12px rgba(20,16,8,.35)}
+  @media (max-width:359px){ .seg button{font-size:11px;white-space:normal;text-align:center} }
+  .stab-intro{margin:0 0 10px;font-size:13px;line-height:1.5;color:var(--quiet)}
+  textarea.input{height:auto;min-height:86px;padding:10px 12px;line-height:1.5;resize:vertical;font-size:14px}
+  .stab .row-add{margin-top:8px}
+  .stab .row-add:first-child{margin-top:0}
+
+  /* чип реально отправленного запроса */
+  .smart-chip{margin-top:10px;padding:8px 11px;border-radius:var(--r-sm);background:var(--key-soft);color:var(--text);font-size:12.5px;line-height:1.45;overflow-wrap:anywhere}
+  .smart-chip code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;background:var(--card);padding:1px 6px;border-radius:5px;color:var(--text)}
+  .smart-chip.gem{background:var(--warn-soft)}
+
+  /* пресеты */
+  .preset-group{margin-top:10px}
+  .preset-title{font-size:12px;font-weight:750;color:var(--quiet);margin-bottom:5px}
+  .preset-chips{display:flex;flex-wrap:wrap;gap:6px}
+  .preset-chip{min-height:36px;background:var(--card);border:1px solid var(--line);font-size:12.5px}
+  .preset-chip:hover{border-color:var(--line-strong)}
+
+  /* результаты поиска: строки с действиями */
+  .rr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:start;padding:11px 12px}
+  .rr-main{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .rr-titleline{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;min-width:0}
+  .rr-rank{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--key-soft);color:var(--key-text);font-size:11.5px;font-weight:750}
+  .rr-side{display:flex;justify-content:flex-end}
+  .rr-acts{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:6px}
+  .rr-acts .act{min-height:32px;padding:4px 10px;font-size:12px}
+  .rr-why{margin-top:3px;font-size:12.5px;line-height:1.45;color:var(--text)}
+  .rr-meta{overflow-wrap:anywhere}
+  .filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  @media (min-width:600px){ .filter-grid{grid-template-columns:repeat(4,minmax(0,1fr))} }
+  @media (max-width:359px){ .rr{grid-template-columns:1fr} .rr-side{justify-content:flex-start} }
+
+  /* ИИ-ответы */
+  .ai-what{margin-top:10px;padding:9px 12px;border-radius:var(--r-sm);background:var(--fill);font-size:12.5px;line-height:1.45;color:var(--text)}
+  .ai-queries{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:9px}
+  .ai-queries:empty{display:none}
+  .ai-queries .aq-cap{font-size:11.5px;color:var(--quiet);margin-right:2px}
+  .ai-queries .aq{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;background:var(--fill);font-size:11.5px;font-weight:650;color:var(--text);max-width:100%;overflow-wrap:anywhere}
+  .ai-verdict{margin-top:10px;padding:11px 13px;border-radius:var(--r-md);font-size:13px;line-height:1.5}
+  .ai-verdict.taken{background:var(--err-soft);color:var(--text)}
+  .ai-verdict.niche{background:var(--warn-soft);color:var(--text)}
+  .ai-verdict.open{background:var(--ok-soft);color:var(--text)}
+  .ai-verdict .av-head{display:flex;align-items:center;gap:7px;font-size:13.5px}
+  .ai-verdict p{margin:5px 0 0;color:var(--text)}
+  .ai-diff{margin-top:10px;padding:10px 13px;border-radius:var(--r-md);background:var(--fill);font-size:13px;line-height:1.5}
+  .ai-diff ul{margin:5px 0 0;padding-left:19px}
+  .ai-diff li{margin:3px 0}
+
+  /* полоска языков в «О репо» */
+  .langbar{margin:8px 13px 0;padding-bottom:10px}
+  .langbar-strip{display:flex;width:100%;height:8px;border-radius:999px;overflow:hidden;background:var(--fill-2)}
+  .langbar-seg{display:block;height:100%;min-width:2px}
+  .langbar-legend{margin-top:5px;font-size:11.5px;line-height:1.5;color:var(--quiet);overflow-wrap:anywhere}
+  .langbar-legend .lg{white-space:nowrap}
+  .langbar-legend .lg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:0}
+
+  /* подсказки и кнопки в ИИ-режимах */
+  .inline-msg .btn-soft{background:var(--card);border:1px solid var(--line-strong);color:var(--text);white-space:normal;margin-left:6px;min-height:32px;padding:4px 10px;font-size:12px}
+
 </style>
 </head>
 <body>
@@ -556,6 +631,7 @@
       </button>
     </div>
     <div class="bar-tools">
+      <button class="tool" type="button" data-sheet="search" aria-label="Поиск по GitHub"><span class="t-ico">🔎</span><span>Поиск</span></button>
       <button class="tool" type="button" data-sheet="settings" aria-label="Темы и источники"><span class="t-ico">🎯</span><span>Темы</span></button>
       <button class="tool" type="button" data-sheet="keys" aria-label="Мои ключи"><span class="t-ico">🔑</span><span>Ключи</span></button>
       <button class="tool" type="button" data-sheet="guide" aria-label="Инструкция"><span class="t-ico">📖</span><span>Инструкция</span></button>
@@ -615,49 +691,8 @@
     </div>
 
     <div class="sec">
-      <div class="sec-head"><h3>🔎 Найти репозитории по темам</h3></div>
-      <div class="row-add">
-        <input class="input" id="repoSearchInput" placeholder="Тема: voice-agent, mcp, automation…" autocomplete="off" autocapitalize="off" spellcheck="false">
-        <button class="btn btn-soft" type="button" id="repoSearchBtn">Найти</button>
-      </div>
-      <div class="quick-topics" id="quickTopics"></div>
-      <div class="filter-grid">
-        <label><span class="f-cap">Язык</span>
-          <select class="sel" id="fLang" aria-label="Язык программирования">
-            <option value="">Любой</option>
-            <option value="Python">Python</option>
-            <option value="TypeScript">TypeScript</option>
-            <option value="JavaScript">JavaScript</option>
-            <option value="Rust">Rust</option>
-            <option value="Go">Go</option>
-          </select>
-        </label>
-        <label><span class="f-cap">Период</span>
-          <select class="sel" id="fPeriod" aria-label="Период активности">
-            <option value="7">За 7 дней</option>
-            <option value="30">За 30 дней</option>
-            <option value="all" selected>Всё время</option>
-          </select>
-        </label>
-        <label><span class="f-cap">Звёзды</span>
-          <select class="sel" id="fStars" aria-label="Минимум звёзд">
-            <option value="0" selected>Любые</option>
-            <option value="100">100+</option>
-            <option value="1000">1 000+</option>
-            <option value="5000">5 000+</option>
-          </select>
-        </label>
-      </div>
-      <div class="trend-row" id="trendRow">
-        <div class="tr-text">
-          <span class="tr-name">🔥 Взлетают</span>
-          <span class="tr-hint">Новые репозитории, созданные за последние 7–30 дней, — по звёздам. Работает и в обычном сборе GitHub.</span>
-        </div>
-        <span class="sw-wrap"><button class="sw" type="button" role="switch" aria-checked="false" id="swTrending" aria-label="Режим «Взлетают»"><span class="sw-knob"></span></button></span>
-      </div>
-      <p class="hint">Фильтры языка, периода и звёзд применяются и к обычному сбору GitHub по темам. Нажмите на любую свою тему ниже — радар сразу поищет по ней репозитории.</p>
-      <div class="repo-search-status" id="repoSearchStatus" role="status" hidden></div>
-      <div class="repo-results" id="repoResults"></div>
+      <div class="sec-head"><h3>🔎 Поиск по GitHub</h3><button class="btn btn-soft btn-sm" type="button" data-sheet="search">Открыть поиск →</button></div>
+      <p class="hint">Целая шторка поиска с вкладками: обычный поиск и «🔥 Взлетают», «🎲 Скрытые жемчужины», пресеты, сортировка, «Показать ещё» и «Без архивных». С ключом OpenRouter — «🎯 Под задачу», «🆓 Аналоги SaaS», «💡 Проверка идеи», умный русский запрос, «🔗 Похожие» и «✍️ Пост». Найденное добавляйте в отслеживаемые кнопкой «+ Отслеживать».</p>
     </div>
 
     <div class="sec">
@@ -693,6 +728,140 @@
   </div>
 </section>
 
+<!-- ================= ПОИСК ПО GITHUB v2 ================= -->
+<section class="sheet" id="sheet-search" role="dialog" aria-modal="true" aria-labelledby="h-search" hidden>
+  <header class="sheet-head">
+    <h2 id="h-search">🔎 Поиск по GitHub</h2>
+    <button class="icon-btn" type="button" data-close aria-label="Закрыть">✕</button>
+  </header>
+  <div class="sheet-body">
+    <div class="seg" id="srchTabs" role="tablist" aria-label="Режимы поиска">
+      <button type="button" role="tab" data-stab="search" aria-selected="true">🔍 Поиск</button>
+      <button type="button" role="tab" data-stab="task" aria-selected="false">🎯 Под задачу</button>
+      <button type="button" role="tab" data-stab="oss" aria-selected="false">🆓 Аналоги SaaS</button>
+      <button type="button" role="tab" data-stab="idea" aria-selected="false">💡 Проверка идеи</button>
+    </div>
+
+    <!-- ===== Режим 1: 🔍 Поиск ===== -->
+    <div class="stab" id="stab-search">
+      <div class="row-add">
+        <input class="input" id="repoSearchInput" placeholder="Тема: voice-agent, mcp, automation…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Тема поиска">
+        <button class="btn btn-soft" type="button" id="repoSearchBtn">Найти</button>
+      </div>
+      <div class="quick-topics" id="quickTopics"></div>
+      <div class="filter-grid">
+        <label><span class="f-cap">Язык</span>
+          <select class="sel" id="fLang" aria-label="Язык программирования">
+            <option value="">Любой</option>
+            <option value="Python">Python</option>
+            <option value="TypeScript">TypeScript</option>
+            <option value="JavaScript">JavaScript</option>
+            <option value="Rust">Rust</option>
+            <option value="Go">Go</option>
+          </select>
+        </label>
+        <label><span class="f-cap">Период</span>
+          <select class="sel" id="fPeriod" aria-label="Период активности">
+            <option value="7">За 7 дней</option>
+            <option value="30">За 30 дней</option>
+            <option value="all" selected>Всё время</option>
+          </select>
+        </label>
+        <label><span class="f-cap">Звёзды</span>
+          <select class="sel" id="fStars" aria-label="Минимум звёзд">
+            <option value="0" selected>Любые</option>
+            <option value="100">100+</option>
+            <option value="1000">1 000+</option>
+            <option value="5000">5 000+</option>
+          </select>
+        </label>
+        <label><span class="f-cap">Сортировка</span>
+          <select class="sel" id="fSort" aria-label="Сортировка результатов">
+            <option value="stars" selected>Звёзды</option>
+            <option value="updated">Недавно обновлённые</option>
+            <option value="forks">Форки</option>
+            <option value="best-match">Релевантность</option>
+          </select>
+        </label>
+      </div>
+      <div class="trend-row" id="trendRow">
+        <div class="tr-text">
+          <span class="tr-name">🔥 Взлетают</span>
+          <span class="tr-hint">Новые репозитории, созданные за последние 7–30 дней, — по звёздам. Работает и в обычном сборе GitHub.</span>
+        </div>
+        <span class="sw-wrap"><button class="sw" type="button" role="switch" aria-checked="false" id="swTrending" aria-label="Режим «Взлетают»"><span class="sw-knob"></span></button></span>
+      </div>
+      <div class="trend-row" id="gemsRow">
+        <div class="tr-text">
+          <span class="tr-name">🎲 Скрытые жемчужины</span>
+          <span class="tr-hint" id="gemsHint">Листает темы (llm, ai-agents, rag, automation, self-hosted, cli, audio, video, mcp, …) и диапазоны звёзд по кругу — находит недооценённые проекты.</span>
+        </div>
+        <span class="sw-wrap"><button class="sw" type="button" role="switch" aria-checked="false" id="swGems" aria-label="Режим «Скрытые жемчужины»"><span class="sw-knob"></span></button></span>
+      </div>
+      <label class="check">
+        <input type="checkbox" id="fNoArch"><span class="check-box"></span>
+        <span><b>Без архивных</b> — скрыть репозитории с пометкой <code>archived</code></span>
+      </label>
+      <label class="check">
+        <input type="checkbox" id="fSmart" checked><span class="check-box"></span>
+        <span><b>Умный перевод запроса</b> — если запрос по-русски, перевести его на язык GitHub через OpenRouter</span>
+      </label>
+      <p class="hint" id="smartHint">Радар с OpenRouter понимает запросы по-русски: переведёт фразу в английский запрос с qualifiers и покажет, что реально ушло в GitHub. Ключ добавляется в «🔑 Ключи».</p>
+      <div class="smart-chip" id="smartChip" hidden></div>
+      <div class="repo-search-status" id="repoSearchStatus" role="status" hidden></div>
+      <div class="repo-results" id="repoResults"></div>
+      <div class="row-add" style="margin-top:9px">
+        <button class="btn btn-soft" type="button" id="repoMoreBtn" hidden>Показать ещё</button>
+      </div>
+
+      <div class="sec" style="margin-top:20px">
+        <div class="sec-head"><h3>⚡ Пресеты — один клик</h3></div>
+        <p class="hint" style="margin-top:0">Готовые подборки: нажмите чип — радар сразу ищет по этому запросу.</p>
+        <div id="presetBox"></div>
+      </div>
+    </div>
+
+    <!-- ===== Режим 2: 🎯 Под задачу ===== -->
+    <div class="stab" id="stab-task" hidden>
+      <p class="stab-intro">Опишите задачу или боль простыми словами — например «нужно распознавать речь офлайн на русском» или «бот, который по голосу делает карусель для LinkedIn». OpenRouter построит запросы к GitHub, GitHub найдёт репозитории, а OpenRouter отберёт топ-5 и объяснит, почему каждый подойдёт.</p>
+      <textarea class="input" id="taskInput" rows="3" placeholder="Например: парсить PDF и доставать таблицы на Python" aria-label="Задача"></textarea>
+      <div class="row-add">
+        <button class="btn btn-soft" type="button" id="taskBtn">🎯 Подобрать репозитории</button>
+      </div>
+      <div class="inline-msg" id="taskMsg" role="status" hidden></div>
+      <div class="ai-queries" id="taskQueries"></div>
+      <div class="repo-results" id="taskResults"></div>
+    </div>
+
+    <!-- ===== Режим 3: 🆓 Аналоги SaaS ===== -->
+    <div class="stab" id="stab-oss" hidden>
+      <p class="stab-intro">Введите платный сервис — Notion, Zapier, CapCut, ElevenLabs… OpenRouter разберёт, что он делает, и построит запросы к GitHub; GitHub отдаст живые open-source альтернативы, которые можно сразу добавить в отслеживаемые.</p>
+      <div class="row-add">
+        <input class="input" id="ossInput" placeholder="Например: Zapier" autocomplete="off" spellcheck="false" aria-label="Платный сервис">
+        <button class="btn btn-soft" type="button" id="ossBtn">🆓 Найти аналоги</button>
+      </div>
+      <div class="inline-msg" id="ossMsg" role="status" hidden></div>
+      <div class="ai-what" id="ossWhat" hidden></div>
+      <div class="ai-queries" id="ossQueries"></div>
+      <div class="repo-results" id="ossResults"></div>
+    </div>
+
+    <!-- ===== Режим 4: 💡 Проверка идеи ===== -->
+    <div class="stab" id="stab-idea" hidden>
+      <p class="stab-intro">Опишите идею проекта — радар найдёт реальных конкурентов на GitHub, а OpenRouter честно скажет, насколько занята ниша и как отличиться.</p>
+      <textarea class="input" id="ideaInput" rows="3" placeholder="Например: сервис, который по голосовому сообщению делает карусель для LinkedIn" aria-label="Идея проекта"></textarea>
+      <div class="row-add">
+        <button class="btn btn-soft" type="button" id="ideaBtn">💡 Проверить идею</button>
+      </div>
+      <div class="inline-msg" id="ideaMsg" role="status" hidden></div>
+      <div class="ai-verdict" id="ideaVerdict" hidden></div>
+      <div class="ai-queries" id="ideaQueries"></div>
+      <div class="repo-results" id="ideaResults"></div>
+      <div class="ai-diff" id="ideaDiff" hidden></div>
+    </div>
+  </div>
+</section>
+
 <!-- ================= КЛЮЧИ ================= -->
 <section class="sheet" id="sheet-keys" role="dialog" aria-modal="true" aria-labelledby="h-keys" hidden>
   <header class="sheet-head">
@@ -715,6 +884,10 @@
         <label class="label" for="key-github"><span>GitHub Token <small>необязательно</small></span><span class="st off" id="st-github">не задано</span></label>
         <span class="pw"><input class="input" id="key-github" type="password" placeholder="ghp_… или github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false" data-key="github"><button type="button" class="eye" data-eye="key-github" aria-label="Показать или скрыть ключ">👁</button></span>
         <p class="hint">Поднимает лимит GitHub с 60 до 5 000 запросов в час. Хватит токена с доступом «только чтение». Создать: <a href="https://github.com/settings/tokens" target="_blank" rel="noopener noreferrer">github.com/settings/tokens</a>.</p>
+        <div class="row-add" style="margin-top:8px;flex-wrap:wrap">
+          <button class="btn btn-soft btn-sm" type="button" id="ghCheckBtn">✅ Проверить токен</button>
+        </div>
+        <div class="inline-msg" id="ghCheckMsg" role="status" hidden></div>
       </div>
 
       <div class="field">
@@ -813,19 +986,27 @@
     <h3>2. Настройте радар под себя — тоже без ключей</h3>
     <h4>🎯 Темы и репозитории</h4>
     <p>Темы — это слова для поиска. Репозитории — то, за чем радар следит отдельно: для каждого покажет последний релиз, дату, что нового (раскрывается прямо в карточке) и лицензию (<code>MIT</code>, <code>Apache-2.0</code>, <code>AGPL-3.0</code>…).</p>
-    <h4>🔎 Поиск репозиториев по темам</h4>
-    <p>В «🎯 Темы» в разделе «Найти репозитории по темам» введите тему (например <code>voice-agent</code> или <code>mcp</code>) или нажмите на свой чип темы — радар покажет 8 самых звёздных репозиториев. Фильтры помогают сузить поиск:</p>
+    <h4>🔎 Поиск по GitHub — кнопка «🔎 Поиск» на панели (v2)</h4>
+    <p>Нажмите <b>«🔎 Поиск»</b> в шапке — откроется шторка с четырьмя вкладками: <b>🔍 Поиск</b>, <b>🎯 Под задачу</b>, <b>🆓 Аналоги SaaS</b> и <b>💡 Проверка идеи</b>. Первая работает без единого ключа, остальные три — через ключ OpenRouter.</p>
     <ul>
-      <li><b>Язык</b> — Python, TypeScript, JavaScript, Rust, Go или любой.</li>
-      <li><b>Период</b> — обновлялись за 7 дней, за 30 дней или когда угодно.</li>
-      <li><b>Звёзды</b> — от 100, от 1 000 или от 5 000.</li>
+      <li><b>Язык · Период · Звёзды · Сортировка</b> — сужают поиск. Сортировка: <b>Звёзды</b>, <b>Недавно обновлённые</b>, <b>Форки</b> или <b>Релевантность</b>. Эти же фильтры применяются и к обычному сбору GitHub по темам.</li>
       <li><b>🔥 Взлетают</b> — свежие репозитории, созданные за последние 7–30 дней, по звёздам: быстрый способ поймать тренд.</li>
+      <li><b>🎲 Скрытые жемчужины</b> — перебирает темы (<code>llm</code>, <code>ai-agents</code>, <code>rag</code>, <code>automation</code>, <code>self-hosted</code>, <code>cli</code>, <code>audio</code>, <code>video</code>, <code>mcp</code>, <code>dataset</code>, <code>robotics</code>, <code>vector-database</code>…) и диапазоны звёзд (<code>stars:100..800</code>, <code>300..3000</code>, <code>1000..20000</code>, <code>&gt;500</code>) по кругу. Каждое нажатие «Найти» — новая жемчужина, а чип показывает, какой именно запрос ушёл в GitHub.</li>
+      <li><b>Без архивных</b> — скрывает заархивированные репозитории. У каждого результата видны дата последнего пуша («пуш 3 дн. назад»), форки <b>⑂</b> и бейдж <code>archived</code>.</li>
+      <li><b>Показать ещё</b> — догружает следующие 8 результатов (страницы 2, 3…) и исчезает, когда результаты кончились.</li>
+      <li><b>⚡ Пресеты</b> — один клик по готовой подборке: 🤖 AI &amp; агенты (MCP, AI-агенты, LangGraph, CrewAI, Browser-агенты, RAG, AI Memory), 💻 Кодинг-агенты (Codex, Cline, OpenCode, OpenHands, Aider, Windsurf, AI код-ревью), 🎬 Видео (Wan, HunyuanVideo, LTX-Video, CogVideoX, Mochi, Lip-sync), 🎙 Голос и аудио (TTS, Whisper/STT, Voice Agents).</li>
+      <li><b>Умный перевод запроса</b> — если запрос по-русски и добавлен ключ OpenRouter, радар переведёт его на язык GitHub (с qualifiers <code>language:</code>, <code>stars:&gt;</code>, <code>pushed:&gt;</code>) и покажет чип «Отправлено в GitHub: …». Без ключа — ищет как есть.</li>
+      <li><b>🎯 Под задачу</b> — опишите задачу словами: OpenRouter построит запросы, GitHub найдёт репозитории, а OpenRouter отберёт топ-5 и напишет по-русски, почему каждый подойдёт.</li>
+      <li><b>🆓 Аналоги SaaS</b> — введите платный сервис (<code>Notion</code>, <code>Zapier</code>, <code>CapCut</code>, <code>ElevenLabs</code>…): OpenRouter разберёт, что он делает, а GitHub отдаст живые open-source альтернативы.</li>
+      <li><b>💡 Проверка идеи</b> — опишите идею: GitHub найдёт конкурентов, а OpenRouter честно оценит нишу (занято / ниша / свободно) и подскажет, как отличиться.</li>
+      <li><b>🔗 Похожие</b> — на каждом GitHub-репозитории: с ключом OpenRouter ИИ подберёт прямые аналоги и проверит их на GitHub; без ключа радар ищет по топикам и описанию.</li>
+      <li><b>✍️ Пост</b> — собирает журнальный черновик поста для Telegram в окне копирования с кнопкой «📋 Скопировать».</li>
     </ul>
-    <p>Эти же фильтры применяются и к обычному сбору GitHub по темам.</p>
+    <div class="callout"><b>Про лимиты GitHub:</b> запросы идут очередью (до 4 параллельно, зазор 80 мс). Если лимит <code>core</code> или <code>search</code> исчерпан, радар не долбит API, а честно пишет «⏳ Лимит поиска GitHub исчерпан — подождите N сек». В «🔑 Ключи» рядом с полем GitHub Token есть кнопка <b>«✅ Проверить токен»</b> — покажет «Подключено как @login» или «Токен не принят».</div>
     <h4>👤 Авторы и организации</h4>
     <p>Добавьте ник (например <code>ggml-org</code> или <code>NousResearch</code>) — радар принесёт до 5 свежих репозиториев этого автора.</p>
     <h4>📄 Кнопка «О репо»</h4>
-    <p>На GitHub-карточках кнопка <b>«📄 О репо»</b> подгружает README репозитория (первые ~600 знаков, без картинок и бейджей). Если добавлен ключ OpenRouter, рядом появится <b>«✨ Перевести в 2 строки»</b>.</p>
+    <p>На GitHub-карточках кнопка <b>«📄 О репо»</b> подгружает README репозитория (первые ~600 знаков, без картинок и бейджей) и цветную полоску языков (<code>TypeScript 68% · Python 24% · …</code>). Доли языков кэшируются в браузере. Если добавлен ключ OpenRouter, рядом появится <b>«✨ Перевести в 2 строки»</b>.</p>
 
     <h3>3. Уровень 1 · Бесплатные ключи (по шагам)</h3>
     <h4><span class="step-num">1</span> GitHub Token — лимит 60 → 5 000 запросов в час</h4>
@@ -897,9 +1078,10 @@
   <div class="sheet-body">
     <p class="hint" style="margin-top:0">Буфер обмена на этом экране может быть недоступен. Нажмите «Выделить всё», затем удерживайте текст пальцем и выберите «Копировать» — или скопируйте кнопкой ниже на компьютере.</p>
     <textarea id="copyArea" class="copy-area" readonly spellcheck="false" aria-label="Текст дайджеста"></textarea>
-    <div class="row-add" style="margin-top:10px">
+    <div class="row-add" style="margin-top:10px;flex-wrap:wrap">
+      <button class="btn btn-primary" type="button" id="copyBtn">📋 Скопировать</button>
       <button class="btn btn-soft" type="button" id="copySelectBtn">Выделить всё</button>
-      <button class="btn btn-primary" type="button" data-close>Готово</button>
+      <button class="btn btn-soft" type="button" data-close>Готово</button>
     </div>
     <div class="inline-msg" id="copyMsg" hidden></div>
   </div>
@@ -995,14 +1177,14 @@ const SRC_LEVEL = {
 const K = {
   topics: 'mmr_topics', repos: 'mmr_repos', orgs: 'mmr_orgs', sources: 'mmr_sources', channels: 'mmr_channels',
   ghf: 'mmr_ghf', keys: 'mmr_keys', saved: 'mmr_saved', hidden: 'mmr_hidden', summaries: 'mmr_summaries',
-  readmes: 'mmr_readmes', cards: 'mmr_cards', meta: 'mmr_meta', theme: 'mmr_theme'
+  readmes: 'mmr_readmes', cards: 'mmr_cards', meta: 'mmr_meta', theme: 'mmr_theme', langs: 'mmr_langs'
 };
 
 const DEF_TOPICS = ['ai agents', 'open source llm', 'automation', 'vibe coding', 'voice ai'];
 const DEF_REPOS = ['ggml-org/llama.cpp', 'CopilotKit/OpenBot', 'NousResearch/hermes-agent', 'n8n-io/n8n'];
 const DEF_ORGS = ['ggml-org', 'NousResearch', 'CopilotKit'];
 const DEF_SOURCES = { github: true, hn: true, hf: true, youtube: false, x: false, reels: false };
-const DEF_GHF = { lang: '', period: 'all', stars: 0, trending: false };
+const DEF_GHF = { lang: '', period: 'all', stars: 0, trending: false, sort: 'stars', noArch: false, gems: false, smart: true };
 const DEF_KEYS = { github: '', openrouter: '', model: 'nvidia/nemotron-3.5-lightning:free', youtube: '', scrapecreators: '', xai: '', xaiModel: '', tgToken: '', tgChat: '', proxy: '' };
 const LEGACY_DEFAULT_MODEL = 'z-ai/glm-5.3:free';
 const DEF_META = { lastRun: null, sources: null, lastError: null, skipped: [] };
@@ -1050,7 +1232,7 @@ const S = {
   topics: DEF_TOPICS.slice(), repos: DEF_REPOS.slice(), orgs: DEF_ORGS.slice(), channels: [],
   sources: Object.assign({}, DEF_SOURCES), ghf: Object.assign({}, DEF_GHF), keys: Object.assign({}, DEF_KEYS),
   saved: {}, hidden: [], summaries: {}, readmes: {}, cards: [], meta: Object.assign({}, DEF_META),
-  theme: 'auto', filter: 'all', query: '', busy: false
+  langs: {}, theme: 'auto', filter: 'all', query: '', busy: false
 };
 let lastRate = null;      /* лимиты GitHub, только в памяти текущей сессии */
 let pendingAnim = true;   /* проиграть анимацию появления карточек при следующей отрисовке */
@@ -1062,6 +1244,10 @@ function sanitizeGhf(g) {
   out.period = ['7', '30', 'all'].includes(String(out.period)) ? String(out.period) : 'all';
   const st = Number(out.stars); out.stars = [0, 100, 1000, 5000].includes(st) ? st : 0;
   out.trending = !!out.trending;
+  out.sort = ['stars', 'updated', 'forks', 'best-match'].includes(String(out.sort)) ? String(out.sort) : 'stars';
+  out.noArch = !!out.noArch;
+  out.gems = !!out.gems;
+  out.smart = out.smart !== false;
   return out;
 }
 function loadState() {
@@ -1074,6 +1260,14 @@ function loadState() {
   S.sources = Object.assign({}, DEF_SOURCES, pickBools(jget(K.sources, null)));
   S.channels = asArr(jget(K.channels, null)).filter(isStr).map(s => s.trim()).filter(Boolean).slice(0, 8);
   S.ghf = sanitizeGhf(jget(K.ghf, null));
+  S.langs = {};
+  const lg = asObj(jget(K.langs, null));
+  for (const [repo, v] of Object.entries(lg)) {
+    if (!v || typeof v !== 'object' || !/^[\w.-]+\/[\w.-]+$/.test(repo)) continue;
+    const data = {};
+    for (const [l, n] of Object.entries(asObj(v.data))) { const num = Number(n); if (isStr(l) && isFinite(num) && num > 0) data[l.slice(0, 40)] = num; }
+    S.langs[repo] = { data: data, at: Number(v.at) || 0 };
+  }
   S.keys = Object.assign({}, DEF_KEYS, pickKeyStrings(jget(K.keys, null)));
   /* старый дефолт GLM 5.3 отдавал 429/пустой ответ — тихо переводим сохранённый дефолт на новую модель */
   if (S.keys.model === LEGACY_DEFAULT_MODEL) { S.keys.model = DEF_KEYS.model; jset(K.keys, S.keys); }
@@ -1104,6 +1298,10 @@ function sanitizeCard(c, fallbackId) {
   if (isStr(c.lic)) out.lic = c.lic.slice(0, 40);
   if (isStr(c.body)) out.body = c.body.slice(0, 1600);
   if (isStr(c.topic)) out.topic = c.topic.slice(0, 60);
+  if (c.forks != null && isFinite(Number(c.forks))) out.forks = Number(c.forks);
+  if (c.archived === true) out.archived = true;
+  if (isStr(c.pushed)) out.pushed = c.pushed.slice(0, 40);
+  if (Array.isArray(c.topics)) { const tp = c.topics.filter(isStr).map(s => s.slice(0, 40)).slice(0, 8); if (tp.length) out.topics = tp; }
   return out;
 }
 function normalizeRepo(raw) {
@@ -1213,15 +1411,17 @@ function cardHTML(c) {
     <div class="card-top">
       <span class="badge ${src.cls}"><span class="b-dot"></span>${esc(src.label)}</span>
       ${lic ? `<span class="badge-lic" title="Лицензия репозитория">${esc(lic)}</span>` : ''}
+      ${c.archived ? `<span class="badge-arch" title="Репозиторий заархивирован автором">archived</span>` : ''}
       ${c.topic ? `<span class="badge-topic">#${esc(c.topic)}</span>` : ''}
-      ${dateStr ? `<time class="card-date" datetime="${esc(c.date || '')}">${esc(dateStr)}</time>` : ''}
-      ${c.metric != null ? `<span class="card-metric"><span class="u">${esc(c.unit || '')}</span>${esc(fmtNum(c.metric))}</span>` : ''}
+      ${dateStr ? `<time class="card-date" datetime="${esc(c.date || '')}"${(c.src === 'github' && c.repo) ? ' title="Последний пуш"' : ''}>${esc(dateStr)}</time>` : ''}
+      ${(c.metric != null || c.forks != null) ? `<span class="card-metric">${c.metric != null ? `<span class="u">${esc(c.unit || '')}</span>${esc(fmtNum(c.metric))}` : ''}${c.forks != null ? `<span class="cf">${c.metric != null ? ' · ' : ''}⑂ ${esc(fmtNum(c.forks))}</span>` : ''}</span>` : ''}
     </div>
     <h3 class="card-title">${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(c.title)}</a>` : esc(c.title)}</h3>
     ${c.desc ? `<p class="card-desc">${esc(c.desc)}</p>` : ''}
     ${bodyText ? `<details class="changelog"><summary>📜 Что нового в релизе</summary><div class="cl-body">${esc(bodyText.slice(0, 1500))}</div><div class="cl-note">Текст релиза с GitHub</div></details>` : ''}
     ${rd ? `<div class="readme">
         <div class="rm-head"><span class="rm-label">📄 README${rd.n ? ' · первые ' + rd.n + ' знаков' : ''}</span>${(canSum && rd.text) ? `<button class="act accent" type="button" data-act="readme-sum" data-id="${esc(c.id)}">✨ Перевести в 2 строки</button>` : ''}</div>
+        ${langBarHTML(c.repo)}
         ${rd.text ? `<div class="rm-text">${esc(rd.text)}</div>` : `<div class="rm-text">${esc(rd.note || 'В репозитории нет README.')}</div>`}
         ${rdSum ? `<div class="rm-sum"><b>✨ Перевод</b>${esc(rdSum.t)}</div>` : ''}
       </div>` : ''}
@@ -1231,6 +1431,8 @@ function cardHTML(c) {
       <button class="act" type="button" data-act="hide" data-id="${esc(c.id)}" title="Скрыть из ленты">🙈 Скрыть</button>
       ${(canSum && !sum) ? `<button class="act accent" type="button" data-act="sum" data-id="${esc(c.id)}">✨ Выжимка</button>` : ''}
       ${isGH ? `<button class="act" type="button" data-act="readme" data-id="${esc(c.id)}">📄 ${rd ? 'О репо ✓' : 'О репо'}</button>` : ''}
+      ${isGH ? `<button class="act" type="button" data-act="similar" data-id="${esc(c.id)}" title="Найти похожие проекты">🔗 Похожие</button>` : ''}
+      ${isGH ? `<button class="act" type="button" data-act="post" data-id="${esc(c.id)}" title="Черновик поста для Telegram">✍️ Пост</button>` : ''}
       ${url ? `<a class="act open" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Открыть ↗</a>` : ''}
     </div>
   </article>`;
@@ -1286,6 +1488,8 @@ function ghFilterNote() {
   if (Number(f.stars) > 0) p.push('★ ' + fmtNum(f.stars) + '+');
   if (f.trending) p.push('🔥 взлетают за ' + (String(f.period) === '7' ? '7' : '30') + ' дн.');
   else if (String(f.period) !== 'all') p.push('за ' + f.period + ' дн.');
+  if (f.gems) p.push('🎲 жемчужины');
+  if (f.sort && f.sort !== 'stars') p.push('сортировка: ' + ({ updated: 'обновлённые', forks: 'форки', 'best-match': 'релевантность' }[f.sort] || f.sort));
   return p.length ? 'фильтр GitHub: ' + p.join(' · ') : '';
 }
 
@@ -1409,8 +1613,9 @@ async function copyDigest() {
   return ok;
 }
 /* ручное копирование: экран, где буфер обмена закрыт (например, приложение на телефоне) */
-function showCopySheet(text, note) {
+function showCopySheet(text, note, title) {
   const ta = $('#copyArea'); if (ta) ta.value = text;
+  const h = $('#h-copy'); if (h) h.textContent = title || '📋 Дайджест';
   setMsg($('#copyMsg'), note || '', note ? 'warn' : '');
   openSheet('copy');
   setTimeout(() => { try { if (ta) { ta.scrollTop = 0; } } catch (e) {} }, 360);
@@ -1483,17 +1688,26 @@ function ghTrack(res) {
     if (!cur || rem < cur.remaining) ghRateAcc[bucket] = { remaining: rem, limit: lim };
   } catch (e) {}
 }
-async function ghErrText(res) {
+function ghResetSec(res) {
+  try {
+    const reset = Number(res.headers.get('x-ratelimit-reset'));
+    if (isFinite(reset) && reset > 0) return Math.max(1, Math.ceil(reset - Date.now() / 1000));
+    const ra = Number(res.headers.get('retry-after'));
+    if (isFinite(ra) && ra > 0) return Math.ceil(ra);
+  } catch (e) {}
+  return 60;
+}
+async function ghErrText(res, resource) {
   let msg = '';
   try { const d = await res.clone().json(); msg = (d && d.message) || ''; } catch (e) {}
   const rem = res.headers.get('x-ratelimit-remaining');
+  const resHdr = (res.headers.get('x-ratelimit-resource') || '').toLowerCase();
+  const rn = resource || (resHdr === 'search' ? 'search' : 'core');
   if (res.status === 401) return 'GitHub Token не принят — проверьте ключ';
   if (res.status === 403 && (rem === '0' || /rate limit/i.test(msg))) {
-    const reset = Number(res.headers.get('x-ratelimit-reset'));
-    let when = '';
-    try { if (reset) when = new Date(reset * 1000).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }); } catch (e) {}
-    return 'лимит GitHub API исчерпан' + (when ? ', сброс в ' + when : '');
+    return ghLimitMsg(rn, ghCoolLeft(rn) || ghResetSec(res));
   }
+  if (res.status === 429) return ghLimitMsg(rn, ghCoolLeft(rn) || ghResetSec(res));
   if (res.status === 404) return 'не найдено (404)';
   if (res.status === 422) return 'GitHub не принял запрос (422)' + (msg ? ': ' + msg.slice(0, 90) : '');
   return 'GitHub ответил ' + res.status + (msg ? ': ' + String(msg).slice(0, 90) : '');
@@ -1502,7 +1716,9 @@ async function ghErrText(res) {
 /* ---------- запрос GitHub с фильтрами ---------- */
 function buildGhQuery(topic, f, trending) {
   const parts = [];
-  if (topic) parts.push(topic + ' in:name,description,topics');
+  const t = String(topic == null ? '' : topic).trim();
+  /* если в запросе уже есть qualifiers (stars:, language:, topic:, created:…) — не добавляем in:name,… */
+  if (t) parts.push(/(^|\s)[a-zA-Z][a-zA-Z-]*:/i.test(t) ? t : (t + ' in:name,description,topics'));
   if (f.lang) parts.push('language:' + f.lang);
   if (Number(f.stars) > 0) parts.push('stars:>=' + Number(f.stars));
   if (trending) {
@@ -1525,7 +1741,11 @@ function repoCard(it, topic, org) {
     url: it.html_url || ('https://github.com/' + full),
     date: it.pushed_at || it.updated_at || it.created_at || null,
     metric: it.stargazers_count != null ? it.stargazers_count : null, unit: '★',
-    repo: full, lic: lic, topic: topic || undefined
+    repo: full, lic: lic, topic: topic || undefined,
+    forks: it.forks_count != null ? Number(it.forks_count) : null,
+    archived: it.archived === true,
+    pushed: it.pushed_at || null,
+    topics: Array.isArray(it.topics) ? it.topics.slice(0, 8) : undefined
   };
 }
 function releaseCard(rel, repoData, lic) {
@@ -1569,9 +1789,8 @@ async function collectGithub() {
       const q = buildGhQuery(t, f, f.trending);
       if (!q) continue;
       const url = 'https://api.github.com/search/repositories?q=' + encodeURIComponent(q) + '&sort=stars&order=desc&per_page=5';
-      const r = await apiFetch(url, { headers: ghHeaders() }, { timeout: 18000 });
-      ghTrack(r);
-      if (!r.ok) throw new Error(await ghErrText(r));
+      const r = await ghFetch(url, 'search');
+      if (!r.ok) throw new Error(await ghErrText(r, 'search'));
       const d = await r.json();
       for (const it of (d.items || [])) { const c = repoCard(it, t); if (c) out.push(c); }
     } catch (e) { errors.push('поиск «' + t + '»: ' + errText(e)); }
@@ -1581,9 +1800,8 @@ async function collectGithub() {
     try {
       const q = buildGhQuery('', f, true);
       const url = 'https://api.github.com/search/repositories?q=' + encodeURIComponent(q) + '&sort=stars&order=desc&per_page=8';
-      const r = await apiFetch(url, { headers: ghHeaders() }, { timeout: 18000 });
-      ghTrack(r);
-      if (!r.ok) throw new Error(await ghErrText(r));
+      const r = await ghFetch(url, 'search');
+      if (!r.ok) throw new Error(await ghErrText(r, 'search'));
       const d = await r.json();
       for (const it of (d.items || [])) { const c = repoCard(it, null); if (c) out.push(c); }
     } catch (e) { errors.push('«Взлетают»: ' + errText(e)); }
@@ -1593,11 +1811,10 @@ async function collectGithub() {
   await Promise.all(repos.map(async repo => {
     try {
       const [rr, pr] = await Promise.all([
-        apiFetch('https://api.github.com/repos/' + repo + '/releases/latest', { headers: ghHeaders() }, { timeout: 18000 }),
-        apiFetch('https://api.github.com/repos/' + repo, { headers: ghHeaders() }, { timeout: 18000 })
+        ghFetch('https://api.github.com/repos/' + repo + '/releases/latest', 'core'),
+        ghFetch('https://api.github.com/repos/' + repo, 'core')
       ]);
-      ghTrack(rr); ghTrack(pr);
-      if (!pr.ok) throw new Error(await ghErrText(pr));
+      if (!pr.ok) throw new Error(await ghErrText(pr, 'core'));
       const repoData = await pr.json();
       const lic = repoData.license && repoData.license.spdx_id && repoData.license.spdx_id !== 'NOASSERTION' ? repoData.license.spdx_id : '';
       if (rr.ok) {
@@ -1605,16 +1822,15 @@ async function collectGithub() {
         out.push(releaseCard(rel, repoData, lic));
       } else if (rr.status === 404) {
         const c = repoCard(repoData, null); if (c) out.push(c);
-      } else { throw new Error(await ghErrText(rr)); }
+      } else { throw new Error(await ghErrText(rr, 'core')); }
     } catch (e) { errors.push(repo + ': ' + errText(e)); }
   }));
 
   /* 3) свежие репозитории авторов и организаций */
   await Promise.all(orgs.map(async org => {
     try {
-      const r = await apiFetch('https://api.github.com/users/' + encodeURIComponent(org) + '/repos?sort=updated&order=desc&per_page=5', { headers: ghHeaders() }, { timeout: 18000 });
-      ghTrack(r);
-      if (!r.ok) throw new Error(await ghErrText(r));
+      const r = await ghFetch('https://api.github.com/users/' + encodeURIComponent(org) + '/repos?sort=updated&order=desc&per_page=5', 'core');
+      if (!r.ok) throw new Error(await ghErrText(r, 'core'));
       const list = await r.json();
       if (!Array.isArray(list)) throw new Error('неожиданный ответ GitHub');
       for (const it of list) { const c = repoCard(it, null, org); if (c) out.push(c); }
@@ -1960,32 +2176,41 @@ async function runCollect() {
   return { ok: anyOk, cards: S.cards.length, sources: rep, failed: failed, skipped: av.skipped, rate: lastRate };
 }
 
-/* ---------- OpenRouter: выжимки ---------- */
+/* ---------- OpenRouter: чат (выжимки и ИИ-поиск) ---------- */
+function orReasoningErr(d) {
+  const em = d && d.error && (d.error.message || d.error);
+  const s = isStr(em) ? em : JSON.stringify(em || d || '');
+  return /reasoning/i.test(String(s));
+}
 async function orChat(messages, opts) {
   opts = opts || {};
   const key = keyOf('openrouter'); if (!key) throw new Error('не добавлен ключ OpenRouter');
-  const model = modelOf();
-  const body = JSON.stringify({
-    model: model, messages: messages, temperature: 0.3, max_tokens: opts.maxTokens || 400,
-    /* reasoning-модели OpenRouter иначе съедают весь бюджет токенов на размышления и отдают пустой content */
-    reasoning: { max_tokens: 64 }
-  });
-  const call = () => apiFetch('https://openrouter.ai/api/v1/chat/completions', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key, 'X-Title': 'My Mini Radar' },
-    body: body
-  }, { timeout: 60000 });
-  let r = await call();
+  const model = opts.model || modelOf();
+  const base = { model: model, messages: messages, temperature: opts.temperature != null ? opts.temperature : 0.3, max_tokens: opts.maxTokens || 400 };
+  /* reasoning-модели OpenRouter иначе съедают весь бюджет токенов на размышления и отдают пустой content */
+  const payload = Object.assign({}, base, opts.noReasoning ? {} : { reasoning: { max_tokens: 64 } });
+  const headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key, 'X-Title': 'My Mini Radar' };
+  const call = body => apiFetch('https://openrouter.ai/api/v1/chat/completions', { method: 'POST', headers: headers, body: JSON.stringify(body) }, { timeout: opts.timeout || 60000 });
+  let used = payload;
+  let r = await call(used);
   let d = await r.json().catch(() => null);
+  /* совместимость: не-reasoning модели могут не принимать поле reasoning → 400 → один повтор без него */
+  if (r.status === 400 && used.reasoning && orReasoningErr(d)) {
+    used = base;
+    r = await call(used);
+    d = await r.json().catch(() => null);
+  }
   if (r.status === 429) {
     /* бесплатные модели иногда заняты — один мягкий повтор через ~1,5 с */
-    await new Promise(res => setTimeout(res, 1500));
-    r = await call();
+    await new Promise(res => setTimeout(res, opts.retryDelay != null ? opts.retryDelay : 1500));
+    r = await call(used);
     d = await r.json().catch(() => null);
   }
   if (!r.ok) {
     const em = d && d.error && (d.error.message || d.error);
     if (r.status === 429) throw new Error('бесплатная модель сейчас перегружена (429) — попробуйте через минуту или выберите другую в «🔑 Ключи»' + (isStr(em) ? ' · ' + em : ''));
+    if (r.status === 401) throw new Error('OpenRouter не принял ключ (401) — проверьте ключ в «🔑 Ключи»');
+    if (r.status === 402) throw new Error('на балансе OpenRouter закончились кредиты (402) — пополните или выберите бесплатную модель с пометкой :free');
     throw new Error(isStr(em) ? em : ('OpenRouter ответил ' + r.status));
   }
   const msg = d && d.choices && d.choices[0] && d.choices[0].message;
@@ -1994,6 +2219,7 @@ async function orChat(messages, opts) {
     const rs = msg && (msg.reasoning || msg.reasoning_content);
     throw new Error(rs ? 'модель вернула пустой текст — всё ушло в размышления. Выберите другую модель в «🔑 Ключи»' : 'модель вернула пустой ответ');
   }
+  if (opts.raw) return String(txt).trim();
   return String(txt).replace(/\*\*/g, '').replace(/^#+\s*/gm, '').trim();
 }
 /* некоторые бесплатные модели сначала повторяют поля запроса («Заголовок: …», «Источник: …») — отрезаем этот мусор */
@@ -2036,17 +2262,16 @@ async function translateTop5() {
   return { ok: !errMsg, done: done, error: errMsg || null };
 }
 
-/* ---------- README-превью ---------- */
+/* ---------- README-превью + полоска языков ---------- */
 async function loadReadme(card) {
   if (S.readmes[card.id]) return S.readmes[card.id];
   const repo = card.repo; if (!repo) throw new Error('у карточки нет имени репозитория');
-  const r = await apiFetch('https://api.github.com/repos/' + repo + '/readme', { headers: ghHeaders({ 'Accept': 'application/vnd.github.raw+json' }) }, { timeout: 18000 });
-  ghTrack(r);
+  const r = await ghFetch('https://api.github.com/repos/' + repo + '/readme', 'core', { 'Accept': 'application/vnd.github.raw+json' });
   if (r.status === 404) {
     const rd = { text: '', note: 'В этом репозитории нет README.', n: 0, at: new Date().toISOString() };
     S.readmes[card.id] = rd; jset(K.readmes, S.readmes); return rd;
   }
-  if (!r.ok) throw new Error(await ghErrText(r));
+  if (!r.ok) throw new Error(await ghErrText(r, 'core'));
   const raw = await r.text();
   const full = cleanReadme(raw);
   const text = full.slice(0, 600).trim() + (full.length > 600 ? '…' : '');
@@ -2065,10 +2290,16 @@ async function summarizeReadme(card) {
   return S.summaries[card.id + '#readme'];
 }
 async function doReadmeFetch(btn, card) {
-  if (S.readmes[card.id]) { render(); return S.readmes[card.id]; }
+  if (S.readmes[card.id]) {
+    /* README уже с нами — догружаем только полоску языков, если её ещё нет в кэше */
+    if (card.repo && !langsFresh(langsEntry(card.repo))) { try { await fetchLanguages(card.repo); } catch (e) {} render(); }
+    else render();
+    return S.readmes[card.id];
+  }
   if (btn) { btn.disabled = true; btn.textContent = '📄 Загружаю…'; }
   try {
     const rd = await loadReadme(card);
+    if (card.repo) { try { await fetchLanguages(card.repo); } catch (e) {} }
     render();
     if (!rd.text) toast('У этого репозитория нет README');
     return rd;
@@ -2111,63 +2342,942 @@ async function sendTelegram(which) {
   }
 }
 
-/* ---------- поиск репозиториев по темам ---------- */
-let repoSearch = { q: '', items: [], loading: false, shown: false, seq: 0 };
-let searchTimer = null;
-function normSearchItem(it) {
-  const lic = it.license && it.license.spdx_id && it.license.spdx_id !== 'NOASSERTION' ? it.license.spdx_id : '';
-  return {
-    full: it.full_name, url: it.html_url || ('https://github.com/' + it.full_name), stars: Number(it.stargazers_count) || 0,
-    desc: String(it.description || '').replace(/\s+/g, ' '), pushed: it.pushed_at || it.updated_at || it.created_at,
-    lic: lic, lang: it.language || ''
-  };
-}
+/* ---------- статус поиска репозиториев ---------- */
 function setRepoStatus(text, cls) {
   const el = $('#repoSearchStatus'); if (!el) return;
   if (!text) { el.hidden = true; el.textContent = ''; el.className = 'repo-search-status'; return; }
   el.hidden = false; el.className = 'repo-search-status ' + (cls || ''); el.textContent = text;
 }
-async function searchRepos(qRaw) {
-  const q = String(qRaw == null ? repoSearch.q : qRaw).trim();
-  repoSearch.q = q;
-  const f = S.ghf; const trend = !!f.trending;
-  if (!q && !trend) { setRepoStatus('Введите тему или включите «🔥 Взлетают» — и нажмите «Найти».', ''); repoSearch.items = []; renderRepoResults(); return { ok: false }; }
-  const query = buildGhQuery(q, f, trend);
-  const url = 'https://api.github.com/search/repositories?q=' + encodeURIComponent(query) + '&sort=stars&order=desc&per_page=8';
-  const seq = ++repoSearch.seq;
-  repoSearch.loading = true; repoSearch.shown = true; repoSearch.items = [];
-  setRepoStatus('Ищу репозитории' + (q ? ' по теме «' + q + '»' : ' — что взлетает') + '…', '');
-  renderRepoResults();
+
+/* ============================================================
+   Часть 4: GitHub-поиск v2 — очередь запросов и умный cooldown,
+   «Скрытые жемчужины», сортировка, «Показать ещё», «Без архивных»,
+   проверка токена, полоска языков в «О репо»
+   ============================================================ */
+
+const GH_API = 'https://api.github.com';
+const GH_MAX_CONCURRENT = 4;   /* не больше 4 одновременных запросов к GitHub */
+const GH_MIN_GAP_MS = 80;      /* минимальный зазор между стартами запросов */
+const REPO_PAGE_SIZE = 8;      /* результатов поиска на одну страницу */
+
+/* темы и диапазоны звёзд для «🎲 Скрытых жемчужин» — листаются по кругу */
+const GEM_TOPICS = ['llm', 'ai-agents', 'rag', 'automation', 'self-hosted', 'cli', 'audio', 'video', 'mcp', 'dataset', 'robotics', 'vector-database', 'agent', 'text-to-speech', 'speech-to-text', 'workflow'];
+const GEM_BANDS = ['stars:100..800', 'stars:300..3000', 'stars:1000..20000', 'stars:>500'];
+let gemTurn = { t: -1, b: -1 };
+function nextGemPick() {
+  gemTurn.t = (gemTurn.t + 1) % GEM_TOPICS.length;
+  gemTurn.b = (gemTurn.b + 1) % GEM_BANDS.length;
+  return { topic: GEM_TOPICS[gemTurn.t], band: GEM_BANDS[gemTurn.b] };
+}
+function peekNextGem() {
+  return { topic: GEM_TOPICS[(gemTurn.t + 1 + GEM_TOPICS.length) % GEM_TOPICS.length], band: GEM_BANDS[(gemTurn.b + 1 + GEM_BANDS.length) % GEM_BANDS.length] };
+}
+
+/* ---------- очередь запросов к GitHub API ---------- */
+let ghActive = 0;
+let ghLastStart = 0;
+const ghWaiters = [];
+const ghStats = { maxActive: 0, active: 0, requests: 0, starts: [] };
+function ghSleep(ms) { return new Promise(res => setTimeout(res, ms)); }
+/* «ворота» стартов: каждый следующий запрос стартует не раньше чем через GH_MIN_GAP_MS после предыдущего */
+let ghGate = Promise.resolve();
+function ghNextStart() {
+  const p = ghGate.then(async () => {
+    const gap = Date.now() - ghLastStart;
+    if (gap < GH_MIN_GAP_MS) await ghSleep(GH_MIN_GAP_MS - gap);
+    ghLastStart = Date.now();
+    ghStats.starts.push(ghLastStart);
+    if (ghStats.starts.length > 80) ghStats.starts.shift();
+  });
+  ghGate = p.catch(() => {});
+  return p;
+}
+async function ghAcquire() {
+  if (ghActive >= GH_MAX_CONCURRENT) await new Promise(res => ghWaiters.push(res));
+  ghActive++;
+  if (ghActive > ghStats.maxActive) ghStats.maxActive = ghActive;
+  ghStats.active = ghActive;
+  await ghNextStart();
+}
+function ghReleaseSlot() {
+  ghActive = Math.max(0, ghActive - 1);
+  ghStats.active = ghActive;
+  const next = ghWaiters.shift();
+  if (next) next();
+}
+
+/* ---------- умный cooldown: бакеты core и search остывают раздельно ---------- */
+const ghCool = { core: 0, search: 0 };   /* epoch ms: до какого момента бакет остывает */
+let ghCoolTok;
+function ghSyncToken() {
+  const tok = keyOf('github');
+  if (tok !== ghCoolTok) { ghCoolTok = tok; ghCool.core = 0; ghCool.search = 0; }
+}
+function ghCoolLeft(resource) {
+  resource = resource === 'search' ? 'search' : 'core';
+  const until = ghCool[resource] || 0;
+  return until > Date.now() ? Math.ceil((until - Date.now()) / 1000) : 0;
+}
+function ghResWord(resource) { return resource === 'search' ? 'поиска' : 'запросов'; }
+function ghLimitMsg(resource, sec) {
+  return '⏳ Лимит ' + ghResWord(resource) + ' GitHub исчерпан — подождите ' + Math.max(1, Math.ceil(Number(sec) || 1)) + ' сек';
+}
+function ghNoteLimit(res, resource) {
+  resource = resource === 'search' ? 'search' : 'core';
+  ghSyncToken();
+  let remaining = null, retryAfter = null, reset = null;
   try {
-    const r = await apiFetch(url, { headers: ghHeaders() }, { timeout: 18000 });
-    ghTrack(r); if (ghRateAcc) { lastRate = ghRateAcc; renderBar(); }
-    if (seq !== repoSearch.seq) return { ok: false, stale: true };
-    if (!r.ok) {
-      const em = await ghErrText(r);
-      repoSearch.loading = false; repoSearch.items = [];
-      setRepoStatus('GitHub: ' + em + '.' + (r.status === 403 ? ' Без токена поиск ограничен 10 запросами в минуту — подождите минуту или добавьте GitHub Token в «🔑 Ключи».' : ''), 'err');
-      renderRepoResults(); return { ok: false, error: em };
-    }
-    const d = await r.json();
-    if (seq !== repoSearch.seq) return { ok: false, stale: true };
-    const items = (d.items || []).map(normSearchItem).filter(x => x.full);
-    repoSearch.loading = false; repoSearch.items = items;
-    if (!items.length) setRepoStatus('По запросу «' + (q || 'взлетающие') + '» ничего не нашлось — попробуйте короче: например mcp, agent или voice.', 'warn');
-    else setRepoStatus('Нашлось ' + items.length + ' ' + plural(items.length, 'репозиторий', 'репозитория', 'репозиториев') + (d.total_count ? ' из ' + fmtNum(d.total_count) : '') + '. Нажмите «+ Отслеживать», чтобы следить за релизами.', 'ok');
-    renderRepoResults();
-    return { ok: true, items: items };
-  } catch (e) {
-    if (seq !== repoSearch.seq) return { ok: false, stale: true };
-    repoSearch.loading = false; repoSearch.items = [];
-    setRepoStatus('Не удалось связаться с GitHub: ' + errText(e) + '. ' + (typeof navigator !== 'undefined' && navigator.onLine === false ? 'Похоже, нет интернета.' : 'Если вы внутри приложения без доступа к сети — откройте радар в браузере или добавьте GitHub Token / CORS-прокси в «🔑 Ключи».'), 'err');
-    renderRepoResults();
-    return { ok: false, error: errText(e) };
+    remaining = res.headers.get('x-ratelimit-remaining');
+    retryAfter = res.headers.get('retry-after');
+    reset = res.headers.get('x-ratelimit-reset');
+  } catch (e) {}
+  const status = res.status;
+  const zero = remaining === '0';
+  const limitedStatus = (status === 403 || status === 429) && (zero || !!retryAfter);
+  if (!zero && !limitedStatus) return;
+  let ms = 0;
+  if (retryAfter) ms = parseFloat(retryAfter) * 1000;
+  else if (reset) ms = parseFloat(reset) * 1000 - Date.now();
+  else ms = 60000;
+  if (!isFinite(ms) || ms <= 0) ms = 60000;
+  ms = Math.min(Math.max(ms, 1000), 3600000);
+  ghCool[resource] = Math.max(ghCool[resource] || 0, Date.now() + ms);
+}
+function ghResetCooldown() { ghCool.core = 0; ghCool.search = 0; }
+
+/* центральный запрос к GitHub: очередь + зазор + учёт лимитов и cooldown */
+async function ghFetch(url, resource, extraHeaders) {
+  resource = resource === 'search' ? 'search' : 'core';
+  ghSyncToken();
+  const left = ghCoolLeft(resource);
+  if (left > 0) {
+    const e = new Error(ghLimitMsg(resource, left));
+    e.code = 'GH_COOLDOWN'; e.resource = resource; e.retryAfter = left;
+    throw e;
+  }
+  await ghAcquire();
+  ghStats.requests++;
+  let res;
+  try {
+    res = await apiFetch(url, { headers: ghHeaders(extraHeaders) }, { timeout: 18000 });
+  } finally {
+    ghReleaseSlot();
+  }
+  ghTrack(res);
+  ghNoteLimit(res, resource);
+  if (ghRateAcc) lastRate = ghRateAcc;
+  return res;
+}
+
+/* ---------- поиск репозиториев: модели, запросы, пагинация ---------- */
+let repoSearch = { q: '', items: [], loading: false, shown: false, seq: 0, page: 1, totalCount: 0, hasMore: false, hiddenArch: 0, lastQuery: '', kind: 'normal', gem: null, smartFrom: '', smartTo: '', moreLoading: false };
+let searchTimer = null;
+
+function normSearchItem(it) {
+  it = it || {};
+  const lic = it.license && it.license.spdx_id && it.license.spdx_id !== 'NOASSERTION' ? it.license.spdx_id : '';
+  const full = it.full_name || ((it.owner && it.owner.login && it.name) ? (it.owner.login + '/' + it.name) : '');
+  return {
+    full: full, url: it.html_url || ('https://github.com/' + full), stars: Number(it.stargazers_count) || 0,
+    forks: Number(it.forks_count) || 0,
+    desc: String(it.description || '').replace(/\s+/g, ' '),
+    pushed: it.pushed_at || it.updated_at || it.created_at || '',
+    lic: lic, lang: it.language || '', archived: it.archived === true,
+    topics: Array.isArray(it.topics) ? it.topics.filter(isStr).slice(0, 8) : []
+  };
+}
+
+/* «3 дн. назад», «2 ч назад», «только что» или дата */
+function fmtAgo(v) {
+  const d = parseDate(v); if (!d) return '';
+  const ms = Date.now() - d.getTime();
+  if (ms < 0) return fmtDateShort(v);
+  const min = Math.floor(ms / 60000);
+  if (min < 1) return 'только что';
+  if (min < 60) return min + ' мин назад';
+  const h = Math.floor(min / 60);
+  if (h < 24) return h + ' ч назад';
+  const days = Math.floor(h / 24);
+  if (days === 1) return 'вчера';
+  if (days < 30) return days + ' ' + plural(days, 'день', 'дня', 'дней') + ' назад';
+  const mo = Math.floor(days / 30);
+  if (mo < 12) return mo + ' ' + plural(mo, 'месяц', 'месяца', 'месяцев') + ' назад';
+  return fmtDateShort(v);
+}
+
+function ghSortParams(f) {
+  const s = (f && f.sort) || 'stars';
+  if (s === 'best-match') return '';
+  return '&sort=' + encodeURIComponent(s) + '&order=desc';
+}
+function ghSearchURL(query, page, f) {
+  return GH_API + '/search/repositories?q=' + encodeURIComponent(query) + ghSortParams(f) + '&per_page=' + REPO_PAGE_SIZE + '&page=' + page;
+}
+function ghSearchHint(status) {
+  if (status === 403 || status === 429) return ' Без токена поиск ограничен 10 запросами в минуту — подождите минуту или добавьте GitHub Token в «🔑 Ключи».';
+  if (status === 422) return ' Уточните запрос: уберите лишние слова или кавычки.';
+  return '';
+}
+function buildGemQuery(gem, f) {
+  const parts = ['topic:' + gem.topic, gem.band];
+  if (f && f.lang) parts.push('language:' + f.lang);
+  if (f && String(f.period) !== 'all' && f.period) parts.push('pushed:>=' + isoDaysAgo(Number(f.period)));
+  return parts.join(' ');
+}
+
+function setQueryChip(text, kind) {
+  const el = $('#smartChip'); if (!el) return;
+  if (!text) { el.hidden = true; el.innerHTML = ''; el.className = 'smart-chip'; return; }
+  el.hidden = false; el.className = 'smart-chip ' + (kind || '');
+  el.innerHTML = (kind === 'gem' ? '🎲 Запрос: ' : '✨ Отправлено в GitHub: ') + '<code>' + esc(text) + '</code>';
+}
+
+async function ghSearchPage(query, page, f) {
+  const r = await ghFetch(ghSearchURL(query, page, f), 'search');
+  if (!r.ok) {
+    const msg = await ghErrText(r, 'search');
+    return { ok: false, status: r.status, error: msg };
+  }
+  let d = null; try { d = await r.json(); } catch (e) {}
+  d = d || {};
+  const rawItems = asArr(d.items).map(normSearchItem).filter(x => x.full);
+  let items = rawItems; let hiddenArch = 0;
+  if (f && f.noArch) { items = rawItems.filter(x => !x.archived); hiddenArch = rawItems.length - items.length; }
+  return { ok: true, items: items, rawCount: rawItems.length, hiddenArch: hiddenArch, totalCount: Number(d.total_count) || 0 };
+}
+
+function repoRowHTML(it, extra) {
+  extra = extra || {};
+  const inList = S.repos.some(r => r.toLowerCase() === String(it.full).toLowerCase());
+  const safe = safeUrl(it.url) || ('https://github.com/' + it.full);
+  const meta = [];
+  meta.push('★ ' + esc(fmtNum(it.stars)));
+  if (it.forks != null) meta.push('⑂ ' + esc(fmtNum(it.forks)));
+  if (it.lang) meta.push(esc(it.lang));
+  if (it.lic) meta.push(esc(it.lic));
+  if (it.pushed) meta.push('пуш ' + esc(fmtAgo(it.pushed)));
+  return `<div class="rr" data-full="${esc(it.full)}">
+    <div class="rr-main">
+      <div class="rr-titleline">${extra.rank ? `<span class="rr-rank">${esc(String(extra.rank))}</span>` : ''}<a class="rr-name" href="${esc(safe)}" target="_blank" rel="noopener noreferrer">${esc(it.full)}</a>${it.archived ? ' <span class="badge-arch" title="Репозиторий заархивирован автором">archived</span>' : ''}</div>
+      <div class="rr-meta">${meta.join(' · ')}</div>
+      <div class="rr-desc">${esc(it.desc || 'Без описания')}</div>
+      ${extra.why ? `<div class="rr-why">💡 ${esc(extra.why)}</div>` : ''}
+    </div>
+    <div class="rr-side"><button class="btn btn-soft btn-sm rr-add ${inList ? 'in' : ''}" type="button" data-add-repo="${esc(it.full)}" ${inList ? 'disabled' : ''}>${inList ? '✓ В списке' : '+ Отслеживать'}</button></div>
+    <div class="rr-acts">
+      <button class="act act-sm" type="button" data-similar="${esc(it.full)}" title="Найти похожие проекты">🔗 Похожие</button>
+      <button class="act act-sm" type="button" data-post="${esc(it.full)}" title="Собрать черновик поста для Telegram">✍️ Пост</button>
+    </div>
+  </div>`;
+}
+
+function renderRepoResults() {
+  const box = $('#repoResults');
+  if (box) box.innerHTML = repoSearch.items.map(it => repoRowHTML(it)).join('');
+  const more = $('#repoMoreBtn');
+  if (more) {
+    const show = !!repoSearch.hasMore && !repoSearch.loading && repoSearch.kind !== 'similar';
+    more.hidden = !show;
+    more.disabled = !!repoSearch.moreLoading;
+    more.textContent = repoSearch.moreLoading ? '⏳ Загружаю ещё…' : ('Показать ещё' + (repoSearch.totalCount ? ' · всего ' + fmtNum(Math.min(repoSearch.totalCount, 1000)) : ''));
   }
 }
+
+function searchStatusSummary(d, page) {
+  const n = repoSearch.items.length;
+  const total = d.totalCount ? ' из ' + fmtNum(d.totalCount) : '';
+  let s = (page > 1 ? 'Показано ' : 'Нашлось ') + n + ' ' + plural(n, 'репозиторий', 'репозитория', 'репозиториев') + total;
+  if (repoSearch.hiddenArch) s += ' · скрыто архивных: ' + repoSearch.hiddenArch;
+  if (repoSearch.kind === 'gems' && repoSearch.gem) s = '🎲 Жемчужины · topic:' + repoSearch.gem.topic + ' · ' + repoSearch.gem.band + ' — ' + s.toLowerCase();
+  return s;
+}
+
+async function searchRepos(qRaw, opts) {
+  qRaw = qRaw == null ? repoSearch.q : qRaw;
+  opts = opts || {};
+  const q = String(qRaw).trim();
+  repoSearch.q = q;
+  const f = S.ghf;
+  const gems = !!f.gems;
+  const trend = !!f.trending;
+  if (!q && !trend && !gems) { setRepoStatus('Введите тему или включите «🔥 Взлетают» или «🎲 Жемчужины» — и нажмите «Найти».', ''); repoSearch.items = []; repoSearch.hasMore = false; renderRepoResults(); return { ok: false }; }
+  const seq = ++repoSearch.seq;
+  repoSearch.loading = true; repoSearch.shown = true; repoSearch.items = []; repoSearch.hasMore = false; repoSearch.page = 1; repoSearch.totalCount = 0; repoSearch.hiddenArch = 0; repoSearch.moreLoading = false;
+  repoSearch.kind = gems ? 'gems' : 'normal'; repoSearch.gem = null; repoSearch.smartFrom = ''; repoSearch.smartTo = '';
+  setQueryChip('');
+  renderRepoResults();
+  setRepoStatus(gems ? '🎲 Кручу жемчужины — ищу скрытые проекты…' : ('Ищу репозитории' + (q ? ' по теме «' + q + '»' : ' — что взлетает') + '…'), '');
+  try {
+    /* умный русский поиск: кириллица + ключ OpenRouter + включён чекбокс */
+    let qEff = q;
+    if (!gems && q && CYR_RE.test(q) && f.smart !== false && keyOf('openrouter')) {
+      setRepoStatus('✨ Перевожу запрос на язык GitHub через OpenRouter…', '');
+      const tr = await translateToGithubQuery(q);
+      if (seq !== repoSearch.seq) return { ok: false, stale: true };
+      if (tr && tr !== q) { qEff = tr; repoSearch.smartFrom = q; repoSearch.smartTo = tr; setQueryChip(tr, 'smart'); }
+    }
+    let query;
+    if (gems) { const gem = nextGemPick(); repoSearch.gem = gem; query = buildGemQuery(gem, f); setQueryChip(query, 'gem'); }
+    else query = buildGhQuery(qEff, f, trend);
+    repoSearch.lastQuery = query;
+    const d = await ghSearchPage(query, 1, f);
+    if (seq !== repoSearch.seq) return { ok: false, stale: true };
+    repoSearch.loading = false;
+    if (!d.ok) {
+      repoSearch.items = []; repoSearch.hasMore = false;
+      setRepoStatus('GitHub: ' + d.error + ghSearchHint(d.status), 'err');
+      renderRepoResults();
+      return { ok: false, error: d.error, status: d.status };
+    }
+    repoSearch.items = d.items; repoSearch.page = 1; repoSearch.totalCount = d.totalCount; repoSearch.hiddenArch = d.hiddenArch;
+    repoSearch.hasMore = d.rawCount >= REPO_PAGE_SIZE && REPO_PAGE_SIZE < Math.min(d.totalCount, 1000);
+    if (!d.items.length && !repoSearch.hiddenArch && !repoSearch.hasMore) {
+      setRepoStatus(gems ? ('🎲 В подборке topic:' + repoSearch.gem.topic + ' · ' + repoSearch.gem.band + ' ничего не нашлось — нажмите «Найти», радар крутанёт следующую.') : ('По запросу «' + (q || 'взлетающие') + '» ничего не нашлось — попробуйте короче: например mcp, agent или voice.'), 'warn');
+    } else {
+      const s = searchStatusSummary(d, 1);
+      setRepoStatus((opts.note ? opts.note + '. ' : '') + s + '. Нажмите «+ Отслеживать», чтобы следить за релизами.', 'ok');
+    }
+    renderRepoResults();
+    return { ok: true, items: d.items, totalCount: d.totalCount, hasMore: repoSearch.hasMore };
+  } catch (e) {
+    if (seq !== repoSearch.seq) return { ok: false, stale: true };
+    repoSearch.loading = false; repoSearch.items = []; repoSearch.hasMore = false;
+    const msg = errText(e);
+    if (e && e.code === 'GH_COOLDOWN') setRepoStatus('GitHub: ' + msg + ghSearchHint(403), 'err');
+    else setRepoStatus('Не удалось связаться с GitHub: ' + msg + '. ' + (typeof navigator !== 'undefined' && navigator.onLine === false ? 'Похоже, нет интернета.' : 'Если вы внутри приложения без доступа к сети — откройте радар в браузере или добавьте GitHub Token / CORS-прокси в «🔑 Ключи».'), 'err');
+    renderRepoResults();
+    return { ok: false, error: msg };
+  }
+}
+
+async function loadMoreRepos() {
+  if (repoSearch.loading || repoSearch.moreLoading || !repoSearch.hasMore || !repoSearch.lastQuery) return { ok: false };
+  const seq = repoSearch.seq; const next = repoSearch.page + 1; const f = S.ghf;
+  repoSearch.moreLoading = true; renderRepoResults();
+  try {
+    const d = await ghSearchPage(repoSearch.lastQuery, next, f);
+    if (seq !== repoSearch.seq) return { ok: false, stale: true };
+    repoSearch.moreLoading = false;
+    if (!d.ok) { setRepoStatus('GitHub: ' + d.error + ghSearchHint(d.status), 'err'); renderRepoResults(); return { ok: false, error: d.error, status: d.status }; }
+    const have = new Set(repoSearch.items.map(x => x.full));
+    const add = d.items.filter(x => !have.has(x.full));
+    repoSearch.items = repoSearch.items.concat(add);
+    repoSearch.page = next; repoSearch.totalCount = d.totalCount; repoSearch.hiddenArch = (repoSearch.hiddenArch || 0) + d.hiddenArch;
+    repoSearch.hasMore = d.rawCount >= REPO_PAGE_SIZE && (next * REPO_PAGE_SIZE) < Math.min(d.totalCount, 1000);
+    setRepoStatus(searchStatusSummary(d, next) + '. Нажмите «+ Отслеживать», чтобы следить за релизами.', 'ok');
+    renderRepoResults();
+    return { ok: true, added: add.length, items: repoSearch.items, hasMore: repoSearch.hasMore };
+  } catch (e) {
+    if (seq !== repoSearch.seq) return { ok: false, stale: true };
+    repoSearch.moreLoading = false;
+    const msg = errText(e);
+    setRepoStatus('GitHub: ' + msg + (e && e.code === 'GH_COOLDOWN' ? ghSearchHint(403) : ''), 'err');
+    renderRepoResults();
+    return { ok: false, error: msg };
+  }
+}
+
 function scheduleRepoSearch() {
   if (!repoSearch.shown) return;
   if (searchTimer) clearTimeout(searchTimer);
   searchTimer = setTimeout(() => { searchTimer = null; searchRepos(repoSearch.q); }, 480);
+}
+
+/* ---------- «✅ Проверить токен» ---------- */
+async function ghCheckToken() {
+  const msgEl = $('#ghCheckMsg'); const btn = $('#ghCheckBtn');
+  const tok = keyOf('github');
+  if (!tok) { setMsg(msgEl, 'Сначала вставьте GitHub Token в поле выше.', 'warn'); return { ok: false, reason: 'empty' }; }
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Проверяю…'; }
+  try {
+    const r = await ghFetch(GH_API + '/user', 'core');
+    if (r.ok) {
+      const u = await r.json().catch(() => ({}));
+      const login = u && u.login ? String(u.login) : '';
+      setMsg(msgEl, '✅ Подключено как @' + (login || 'github'), 'ok');
+      return { ok: true, login: login };
+    }
+    if (r.status === 401) { setMsg(msgEl, '❌ Токен не принят — GitHub ответил 401. Проверьте, что скопировали токен целиком и он не просрочен.', 'err'); return { ok: false, status: 401 }; }
+    setMsg(msgEl, '❌ Токен не принят — GitHub ответил ' + r.status + '. ' + (await ghErrText(r, 'core')), 'err');
+    return { ok: false, status: r.status };
+  } catch (e) {
+    const t = errText(e);
+    setMsg(msgEl, (e && e.code === 'GH_COOLDOWN') ? t + ' — попробуйте чуть позже.' : ('❌ Не удалось проверить токен: ' + t), 'err');
+    return { ok: false, error: t };
+  } finally { if (btn) { btn.disabled = false; btn.textContent = '✅ Проверить токен'; } }
+}
+
+/* ---------- полоска языков репозитория (GET /repos/{o}/{r}/languages + кэш) ---------- */
+const LANG_COLORS = { TypeScript: '#3178c6', JavaScript: '#f1e05a', Python: '#3572A5', Rust: '#dea584', Go: '#00ADD8', Java: '#b07219', 'C++': '#f34b7d', C: '#555555', 'C#': '#178600', Shell: '#89e051', HTML: '#e34c26', CSS: '#563d7c', Vue: '#41b883', Svelte: '#ff3e00', PHP: '#4F5D95', Ruby: '#701516', Kotlin: '#A97BFF', Swift: '#F05138', Dart: '#00B4AB', Lua: '#000080', Dockerfile: '#384d54', Makefile: '#427819', Jupyter: '#DA5B0B', 'Jupyter Notebook': '#DA5B0B', SCSS: '#c6538c', MDX: '#fcb32c', Astro: '#ff5a03', Zig: '#ec915c', Elixir: '#6e4a7e', Haskell: '#5e5086', Scala: '#c22d40', Solidity: '#AA6746', Nix: '#7e7eff', PowerShell: '#012456', Batchfile: '#C1F12E', Objective: '#438eff', 'Objective-C': '#438eff', Julia: '#a270ba', R: '#198CE7', MATLAB: '#e16737', Perl: '#0298c3', Groovy: '#4298b8', Clojure: '#db5855', Erlang: '#B83998', OCaml: '#3be133', 'F#': '#b845fc', Assembly: '#6E4C13', WebAssembly: '#04133b' };
+function langColor(name) {
+  if (LANG_COLORS[name]) return LANG_COLORS[name];
+  const h = parseInt(hashStr(name).slice(0, 3), 36) % 360;
+  return 'hsl(' + h + ' 52% 52%)';
+}
+function langsEntry(repo) { return (S.langs && repo && S.langs[repo]) ? S.langs[repo] : null; }
+function langsFresh(entry) {
+  if (!entry || typeof entry !== 'object' || !entry.data) return false;
+  const nonEmpty = Object.keys(entry.data).length > 0;
+  const ttl = nonEmpty ? 7 * 86400000 : 1800000;   /* пустой ответ помним 30 минут */
+  return (Date.now() - (Number(entry.at) || 0)) < ttl;
+}
+async function fetchLanguages(repo) {
+  repo = String(repo || '').trim(); if (!repo || !S.langs) return null;
+  const hit = langsEntry(repo);
+  if (langsFresh(hit)) return hit.data;
+  try {
+    const r = await ghFetch(GH_API + '/repos/' + repo + '/languages', 'core');
+    if (!r.ok) return null;
+    const d = await r.json().catch(() => null);
+    if (!d || typeof d !== 'object' || Array.isArray(d)) return null;
+    const data = {};
+    for (const [k, v] of Object.entries(d)) { const n = Number(v); if (isStr(k) && isFinite(n) && n > 0) data[k.slice(0, 40)] = n; }
+    S.langs[repo] = { data: data, at: Date.now() };
+    const keys = Object.keys(S.langs);
+    if (keys.length > 80) { keys.sort((a, b) => (Number(S.langs[a].at) || 0) - (Number(S.langs[b].at) || 0)); for (const k of keys.slice(0, keys.length - 80)) delete S.langs[k]; }
+    jset(K.langs, S.langs);
+    return data;
+  } catch (e) { return null; }
+}
+function langBarHTML(repo) {
+  const entry = langsEntry(repo); if (!entry || !entry.data) return '';
+  const entries = Object.entries(entry.data).filter(([k, v]) => isStr(k) && Number(v) > 0).sort((a, b) => b[1] - a[1]);
+  if (!entries.length) return '';
+  const total = entries.reduce((s, x) => s + Number(x[1]), 0); if (!total) return '';
+  const top = entries.slice(0, 6);
+  const rest = total - top.reduce((s, x) => s + Number(x[1]), 0);
+  const parts = top.map(x => ({ name: x[0], pct: Math.round(Number(x[1]) / total * 1000) / 10, color: langColor(x[0]) }));
+  if (entries.length > top.length && rest > 0) parts.push({ name: 'Другие', pct: Math.max(0.1, Math.round(rest / total * 1000) / 10), color: 'var(--faint)' });
+  const pctText = p => (p.pct >= 5 ? Math.round(p.pct) : p.pct.toFixed(1).replace('.', ',')) + '%';
+  const segs = parts.map(p => `<span class="langbar-seg" style="width:${p.pct}%;background:${esc(p.color)}" title="${esc(p.name)} ${pctText(p)}"></span>`).join('');
+  const legend = parts.map(p => `<span class="lg"><i style="background:${esc(p.color)}"></i>${esc(p.name)} ${pctText(p)}</span>`).join(' · ');
+  return `<div class="langbar" aria-label="Доли языков в репозитории"><div class="langbar-strip">${segs}</div><div class="langbar-legend">${legend}</div></div>`;
+}
+
+/* ---------- «🔗 Похожие» без ключа: запрос по топикам / описанию ---------- */
+function similarFallbackQuery(info) {
+  const topics = asArr(info && info.topics).filter(isStr).map(s => s.trim().toLowerCase()).filter(Boolean).slice(0, 3);
+  if (topics.length) return topics.map(t => 'topic:' + t.replace(/[^a-z0-9-]/g, '')).filter(x => x.length > 6).join(' ') || topics.map(t => 'topic:' + t).join(' ');
+  const namePart = String((info && info.full) || '').split('/').pop().replace(/[-_.]+/g, ' ');
+  const words = (String((info && info.desc) || '') + ' ' + namePart).toLowerCase().match(/[a-z][a-z0-9+#.]{2,}/g) || [];
+  const stop = new Set(['the', 'and', 'for', 'with', 'that', 'this', 'from', 'your', 'you', 'app', 'apps', 'tool', 'tools', 'based', 'using', 'built', 'simple', 'open', 'source', 'free', 'library', 'framework', 'project', 'more', 'into', 'can', 'all', 'not', 'are', 'how', 'what', 'its', 'has', 'have', 'will', 'their', 'them', 'they', 'use', 'used', 'uses', 'via', 'without', 'over', 'than', 'then', 'also', 'just', 'like', 'make', 'made', 'new', 'one', 'two', 'out', 'who', 'why', 'when', 'where', 'which', 'while', 'about', 'after', 'before', 'other', 'some', 'most', 'only', 'very', 'much', 'many', 'such', 'each', 'both', 'been', 'being', 'were', 'was', 'does', 'did', 'doing', 'powered', 'native', 'fast', 'modern', 'minimal', 'easy', 'lightweight', 'written', 'collection', 'list', 'awesome']);
+  const uniq = []; for (const w of words) { if (!stop.has(w) && w.length >= 3 && !uniq.includes(w)) uniq.push(w); }
+  return uniq.slice(0, 4).join(' ');
+}
+
+async function ensureSearchSheet() {
+  if (activeSheet && activeSheet.name === 'search') { switchSearchTab('search'); return; }
+  openSheet('search');
+}
+
+async function openSimilar(full, desc, topics) {
+  full = String(full || '').trim(); if (!full) return { ok: false };
+  const info = { full: full, desc: String(desc || ''), topics: asArr(topics) };
+  ensureSearchSheet();
+  const inp = $('#repoSearchInput'); if (inp) inp.value = full;
+  const f = S.ghf;
+  let seq = ++repoSearch.seq;
+  repoSearch.kind = 'similar'; repoSearch.q = full; repoSearch.lastQuery = ''; repoSearch.hasMore = false; repoSearch.page = 1; repoSearch.totalCount = 0; repoSearch.items = []; repoSearch.hiddenArch = 0; repoSearch.loading = true; repoSearch.shown = true; repoSearch.moreLoading = false; repoSearch.smartTo = ''; repoSearch.gem = null;
+  setQueryChip('');
+  renderRepoResults();
+  if (keyOf('openrouter')) {
+    setRepoStatus('🔗 Ищу похожие на ' + full + ' через OpenRouter…', '');
+    let names = [];
+    try { names = await similarReposAI(full, info.desc); } catch (e) { names = []; }
+    if (seq !== repoSearch.seq) return { ok: false, stale: true };
+    if (names.length) {
+      setRepoStatus('🔗 OpenRouter предложил ' + names.length + ' — проверяю, что они есть на GitHub…', '');
+      const found = [];
+      await Promise.all(names.map(async n => {
+        try {
+          const r = await ghFetch(GH_API + '/repos/' + n, 'core');
+          if (r.ok) { const d = await r.json(); const it = normSearchItem(d); if (it.full) found.push(it); }
+        } catch (e) {}
+      }));
+      if (seq !== repoSearch.seq) return { ok: false, stale: true };
+      const order = new Map(names.map((n, i) => [n.toLowerCase(), i]));
+      found.sort((a, b) => { const x = order.has(a.full.toLowerCase()) ? order.get(a.full.toLowerCase()) : 99; const y = order.has(b.full.toLowerCase()) ? order.get(b.full.toLowerCase()) : 99; return x - y; });
+      let items = found; let hidden = 0;
+      if (f.noArch) { items = found.filter(x => !x.archived); hidden = found.length - items.length; }
+      if (items.length) {
+        repoSearch.loading = false; repoSearch.items = items; repoSearch.kind = 'similar';
+        setRepoStatus('🔗 Похожие на ' + full + ' — ' + items.length + ' ' + plural(items.length, 'проект', 'проекта', 'проектов') + ', подобрал OpenRouter' + (hidden ? ' · скрыто архивных: ' + hidden : '') + '. Нажмите «+ Отслеживать», чтобы следить за релизами.', 'ok');
+        renderRepoResults();
+        return { ok: true, items: items, by: 'ai' };
+      }
+      /* ИИ предложил только то, чего нет на GitHub / всё архивное — честно уходим в поиск по топикам */
+    }
+  }
+  const fq = similarFallbackQuery(info);
+  if (!fq) { repoSearch.loading = false; setRepoStatus('Не из чего собрать похожие: у репозитория нет ни топиков, ни описания. Введите тему в поле выше и нажмите «Найти».', 'warn'); renderRepoResults(); return { ok: false, reason: 'no-query' }; }
+  if (S.ghf.gems) { S.ghf.gems = false; jset(K.ghf, S.ghf); renderFilterUI(); }
+  if (inp) inp.value = fq;
+  return await searchRepos(fq, { note: '🔗 Похожие на ' + full + ' (по топикам и описанию)' });
+}
+
+/* ---------- вкладки режимов поиска ---------- */
+let srchTab = 'search';
+function switchSearchTab(tab) {
+  if (['search', 'task', 'oss', 'idea'].indexOf(tab) < 0) tab = 'search';
+  srchTab = tab;
+  $$('#srchTabs [data-stab]').forEach(b => { const on = b.dataset.stab === tab; b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+  $$('#sheet-search .stab').forEach(el => { el.hidden = el.id !== ('stab-' + tab); });
+}
+function renderSearchSheet() {
+  renderPresets();
+  renderFilterUI();
+  switchSearchTab(srchTab);
+  renderRepoResults();
+}
+
+/* ---------- события шторки поиска и результатов ---------- */
+function bindSearchEvents() {
+  on($('#srchTabs'), 'click', '[data-stab]', (ev, b) => switchSearchTab(b.dataset.stab));
+  const rsBtn = $('#repoSearchBtn'); const rsInput = $('#repoSearchInput');
+  if (rsBtn) rsBtn.addEventListener('click', () => searchRepos(rsInput ? rsInput.value : ''));
+  if (rsInput) rsInput.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); searchRepos(rsInput.value); } });
+  on($('#quickTopics'), 'click', '[data-q]', (ev, b) => { if (rsInput) rsInput.value = b.dataset.q; if (S.ghf.gems) { S.ghf.gems = false; jset(K.ghf, S.ghf); renderFilterUI(); } searchRepos(b.dataset.q); });
+  on($('#presetBox'), 'click', '[data-preset]', (ev, b) => {
+    const it = presetByKey(b.dataset.preset); if (!it) return;
+    if (S.ghf.gems) { S.ghf.gems = false; jset(K.ghf, S.ghf); }
+    if (rsInput) rsInput.value = it.query;
+    renderFilterUI();
+    searchRepos(it.query);
+  });
+  const more = $('#repoMoreBtn'); if (more) more.addEventListener('click', () => loadMoreRepos());
+  ['#fLang', '#fPeriod', '#fStars', '#fSort'].forEach(id => {
+    const el = $(id); if (!el) return;
+    el.addEventListener('change', () => {
+      S.ghf = sanitizeGhf({ lang: (($('#fLang') || {}).value || ''), period: (($('#fPeriod') || {}).value || 'all'), stars: Number(($('#fStars') || {}).value) || 0, trending: S.ghf.trending, gems: S.ghf.gems, sort: (($('#fSort') || {}).value || 'stars'), noArch: S.ghf.noArch, smart: S.ghf.smart });
+      jset(K.ghf, S.ghf); renderFilterUI(); renderBar(); scheduleRepoSearch();
+    });
+  });
+  const swT = $('#swTrending');
+  if (swT) swT.addEventListener('click', () => { S.ghf.trending = !S.ghf.trending; if (S.ghf.trending) S.ghf.gems = false; jset(K.ghf, S.ghf); renderFilterUI(); renderBar(); scheduleRepoSearch(); });
+  const swG = $('#swGems');
+  if (swG) swG.addEventListener('click', () => {
+    S.ghf.gems = !S.ghf.gems; if (S.ghf.gems) S.ghf.trending = false;
+    jset(K.ghf, S.ghf); renderFilterUI(); renderBar();
+    if (S.ghf.gems) searchRepos(''); else scheduleRepoSearch();
+  });
+  const na = $('#fNoArch');
+  if (na) na.addEventListener('change', () => { S.ghf.noArch = na.checked; jset(K.ghf, S.ghf); renderFilterUI(); if (repoSearch.shown && repoSearch.lastQuery && repoSearch.kind !== 'similar') searchRepos(repoSearch.q); });
+  const sm = $('#fSmart');
+  if (sm) sm.addEventListener('change', () => { S.ghf.smart = sm.checked; jset(K.ghf, S.ghf); renderFilterUI(); });
+
+  on(document, 'click', '[data-add-repo]', (ev, b) => { addRepo(b.dataset.addRepo, true); });
+  on(document, 'click', '[data-similar]', async (ev, b) => { ev.preventDefault(); const it = findRepoItem(b.dataset.similar); await openSimilar(it.full || b.dataset.similar, it.desc, it.topics); });
+  on(document, 'click', '[data-post]', async (ev, b) => { ev.preventDefault(); const it = findRepoItem(b.dataset.post); await doRepoPost(it.full || b.dataset.post, it.desc, it.topics); });
+
+  const taskBtn = $('#taskBtn'); if (taskBtn) taskBtn.addEventListener('click', () => aiTaskSearch(($('#taskInput') || {}).value || ''));
+  const ossBtn = $('#ossBtn'); if (ossBtn) ossBtn.addEventListener('click', () => aiOssSearch(($('#ossInput') || {}).value || ''));
+  const ideaBtn = $('#ideaBtn'); if (ideaBtn) ideaBtn.addEventListener('click', () => aiIdeaCheck(($('#ideaInput') || {}).value || ''));
+  const ossInput = $('#ossInput'); if (ossInput) ossInput.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); aiOssSearch(ossInput.value); } });
+  const ghCheck = $('#ghCheckBtn'); if (ghCheck) ghCheck.addEventListener('click', () => ghCheckToken());
+}
+
+/* ============================================================
+   Часть 5: ИИ-поиск через OpenRouter — умный русский запрос,
+   «🎯 Под задачу», «🆓 Аналоги SaaS», «💡 Проверка идеи»,
+   пресеты, «🔗 Похожие» и «✍️ Пост»
+   ============================================================ */
+
+const CYR_RE = /[А-Яа-яЁё]/;
+
+/* ---------- пресеты: 1 клик по готовой подборке ---------- */
+const PRESET_GROUPS = [
+  { key: 'ai', title: '🤖 AI & агенты', items: [
+    { label: '🔌 MCP-серверы', query: 'mcp server stars:>500' },
+    { label: '🔌 MCP ecosystem', query: '"model context protocol" stars:>500' },
+    { label: '🧠 AI-агенты', query: 'topic:ai-agents stars:>500' },
+    { label: '🕸 LangGraph', query: 'langgraph stars:>200' },
+    { label: '👥 CrewAI / мульти-агенты', query: 'topic:multi-agent stars:>300' },
+    { label: '🌐 Browser-агенты', query: 'browser-use stars:>500' },
+    { label: '📚 RAG', query: 'topic:rag stars:>300' },
+    { label: '🧠 AI Memory', query: 'topic:ai-memory stars:>100' }
+  ] },
+  { key: 'code', title: '💻 Кодинг-агенты', items: [
+    { label: '🧪 Codex (OpenAI)', query: 'openai codex cli stars:>200' },
+    { label: '🟦 Cline (VS Code)', query: 'cline stars:>500' },
+    { label: '🖥 OpenCode / CLI', query: 'opencode stars:>500' },
+    { label: '🐳 OpenHands', query: 'openhands stars:>1000' },
+    { label: '✏️ Aider', query: 'aider stars:>1000' },
+    { label: '🌊 Windsurf', query: 'windsurf stars:>200' },
+    { label: '🐞 AI код-ревью', query: 'ai code review stars:>300' }
+  ] },
+  { key: 'video', title: '🎬 Видео', items: [
+    { label: '🌀 Wan', query: 'wan video stars:>200' },
+    { label: '🎥 HunyuanVideo', query: 'hunyuanvideo stars:>200' },
+    { label: '⚡ LTX-Video', query: 'ltx video stars:>200' },
+    { label: '🎞 CogVideoX', query: 'cogvideox stars:>100' },
+    { label: '🍡 Mochi', query: 'mochi video stars:>200' },
+    { label: '🗣 Lip-sync', query: 'topic:lip-sync stars:>100' }
+  ] },
+  { key: 'audio', title: '🎙 Голос и аудио', items: [
+    { label: '🗣 TTS / синтез речи', query: 'topic:text-to-speech stars:>500' },
+    { label: '🎤 Whisper / STT', query: 'whisper speech to text stars:>500' },
+    { label: '🤖 Voice Agents', query: 'voice agent stars:>200' }
+  ] }
+];
+function presetByKey(k) {
+  const parts = String(k || '').split(':');
+  const grp = PRESET_GROUPS.find(x => x.key === parts[0]);
+  return grp && grp.items[Number(parts[1])] ? grp.items[Number(parts[1])] : null;
+}
+function renderPresets() {
+  const box = $('#presetBox'); if (!box) return;
+  box.innerHTML = PRESET_GROUPS.map(g => `<div class="preset-group"><div class="preset-title">${esc(g.title)}</div><div class="preset-chips">${g.items.map((it, i) => `<button class="qchip preset-chip" type="button" data-preset="${esc(g.key)}:${i}">${esc(it.label)}</button>`).join('')}</div></div>`).join('');
+}
+
+/* ---------- устойчивый разбор JSON от модели (markdown-фенсы, текст вокруг) ---------- */
+function parseJsonLoose(raw) {
+  if (raw == null) return null;
+  let s = String(raw).trim();
+  if (!s) return null;
+  s = s.replace(/```[a-zA-Z]*/g, '').replace(/```/g, '').trim();
+  try { return JSON.parse(s); } catch (e) {}
+  const starts = [];
+  const i1 = s.indexOf('['); if (i1 >= 0) starts.push(i1);
+  const i2 = s.indexOf('{'); if (i2 >= 0) starts.push(i2);
+  starts.sort((a, b) => a - b);
+  for (const i of starts) {
+    const open = s[i]; const close = open === '[' ? ']' : '}';
+    const j = s.lastIndexOf(close);
+    if (j > i) { try { return JSON.parse(s.slice(i, j + 1)); } catch (e) {} }
+  }
+  return null;
+}
+function asOwnerRepo(v) { return isStr(v) && /^[\w.-]+\/[\w.-]+$/.test(v.trim()) ? v.trim() : ''; }
+
+/* ---------- OpenRouter-обёртки для ИИ-поиска ---------- */
+async function translateToGithubQuery(query) {
+  if (!CYR_RE.test(String(query || ''))) return String(query || '');
+  const recentISO = isoDaysAgo(180);
+  const sys = 'You are a GitHub repository search query translator. The user message is a natural language request (often Russian, sometimes with filler words). Output the OPTIMAL GitHub repository search query in English.\n' +
+    'RULES:\n' +
+    '- Output ONLY the query — no quotes, no explanation, no markdown.\n' +
+    '- Drop polite/filler/command words (найди, покажи, пожалуйста, мне, репозиторий/репозитории, find, search, please, for); keep only the core topic as concise English keywords.\n' +
+    '- Convert meta-criteria into GitHub qualifiers, do NOT search them literally:\n' +
+    '  • «самые звёздные / популярные / топ / most starred / most popular» → add stars:>50000 (use stars:>5000 if a concrete topic is present)\n' +
+    '  • «свежие / новые / последние / newest» → add pushed:>' + recentISO + '\n' +
+    '- Keep any qualifiers already present (language:, stars:, topic:) as-is.\n' +
+    '- If after removing filler there is NO concrete topic, output ONLY a qualifier (e.g. stars:>50000).\n' +
+    'Examples:\n' +
+    '  "библиотека для парсинга HTML на Python" → html parser python\n' +
+    '  "найди пять самых звёздных репозиториев" → stars:>50000\n' +
+    '  "покажи популярные проекты по питону" → language:python stars:>5000\n' +
+    '  "игровой движок на Rust" → game engine rust';
+  try {
+    const raw = await orChat([{ role: 'system', content: sys }, { role: 'user', content: String(query) }], { maxTokens: 400, temperature: 0.1 });
+    const line = String(raw || '').split('\n').map(s => s.trim()).filter(Boolean)[0] || '';
+    const out = line.replace(/^(query|запрос)\s*:\s*/i, '').replace(/^["'`«»]+|["'`«»]+$/g, '').trim();
+    return out ? out.slice(0, 200) : String(query);
+  } catch (e) { return String(query); }
+}
+
+async function taskSearchQueries(task) {
+  const sys = 'Пользователь описал ЗАДАЧУ (что хочет сделать или найти). Дай 3–4 РАЗНЫХ коротких английских поисковых запроса по GitHub (каждый 2–4 слова), чтобы найти подходящие репозитории с разных сторон:\n' +
+    '- самый ОБЩИЙ/очевидный вариант формулировки (так находятся главные движки темы);\n' +
+    '- суть задачи и синоним/другая формулировка;\n' +
+    '- название КОНКРЕТНОГО известного инструмента/движка темы, если он есть (например, для офлайн-распознавания речи — vosk, whisper).\n' +
+    'Без воды (не лепи tool/app/ai без нужды). Без квалификаторов stars:. Верни ТОЛЬКО JSON-массив строк, без markdown.\n' +
+    'Пример: задача «парсить PDF и доставать таблицы на Python» → ["pdf table extraction","pdf parser","pdfplumber","camelot"]\n' +
+    'Пример: задача «распознать речь офлайн на русском» → ["speech recognition","offline speech to text","vosk","whisper"]';
+  const raw = await orChat([{ role: 'system', content: sys }, { role: 'user', content: task }], { maxTokens: 400, temperature: 0.2, raw: true });
+  const arr = parseJsonLoose(raw);
+  if (!Array.isArray(arr)) return [];
+  return arr.filter(s => isStr(s) && s.trim().length > 0).map(s => s.trim().slice(0, 80)).slice(0, 4);
+}
+
+async function rankReposForTask(task, candidates, count) {
+  count = count || 5;
+  if (!candidates || !candidates.length) return [];
+  const list = candidates.map((c, i) => i + '. ' + c.full_name + ' [' + c.stars + '⭐, ' + (c.language || '-') + '] — ' + String(c.description || '').slice(0, 140)).join('\n');
+  const sys = 'Задача пользователя и СПИСОК реальных репозиториев-кандидатов с GitHub (найдены поиском, с индексами, звёздами, языком).\n' +
+    'Выбери до ' + count + ' САМЫХ ПОЛЕЗНЫХ для решения этой задачи и упорядочи от самого подходящего к менее.\n' +
+    'ГЛАВНОЕ — релевантность задаче. НО при прочих равных предпочитай ОСНОВНОЙ, зрелый, самый используемый инструмент: если несколько репо решают одно и то же, ставь выше зрелую библиотеку/движок (заметно больше звёзд, активна), а НЕ мелкую обёртку, клон, форк или учебный пет-проект. Тонкая обёртка вокруг библиотеки X — хуже самой X.\n' +
+    'Мелкий репо (единицы-десятки звёзд) бери, только если он реально уникален для задачи; иначе предпочти зрелый аналог из списка.\n' +
+    'Отсекай не по теме, дубли и заброшенные. Для каждого — короткая (до 8 слов) причина по-русски, ЧЕМ полезен.\n' +
+    'Бери ТОЛЬКО индексы из списка. Верни ТОЛЬКО JSON-массив без markdown: [{"index":<число>,"reason":"<коротко по-русски>"}]';
+  const raw = await orChat([{ role: 'system', content: sys }, { role: 'user', content: 'Задача: ' + task + '\n\nКандидаты:\n' + list }], { maxTokens: 500, temperature: 0.2, raw: true });
+  const arr = parseJsonLoose(raw);
+  if (!Array.isArray(arr)) return [];
+  const out = [];
+  for (const x of arr) {
+    const o = x || {};
+    const idx = typeof o.index === 'number' ? o.index : parseInt(String(o.index), 10);
+    if (Number.isInteger(idx) && idx >= 0 && idx < candidates.length && !out.some(y => y.index === idx)) {
+      out.push({ index: idx, reason: typeof o.reason === 'string' ? o.reason.trim().slice(0, 120) : '' });
+    }
+    if (out.length >= count) break;
+  }
+  return out;
+}
+
+async function findOssAlternatives(saas) {
+  const sys = 'Пользователь называет платный SaaS/инструмент. Определи, что он делает, и предложи, как найти его ЛУЧШИЕ self-hosted open-source аналоги на GitHub.\n' +
+    'Верни ТОЛЬКО JSON: {"what":"<что делает сервис, одна фраза по-русски>","queries":["<англ. поисковый запрос по GitHub>", ...]}\n' +
+    '2–4 запроса, каждый нацелен на реальные open-source альтернативы (можно qualifiers: topic:, stars:>, language:). Без markdown, без пояснений.';
+  const raw = await orChat([{ role: 'system', content: sys }, { role: 'user', content: saas }], { maxTokens: 400, temperature: 0.2, raw: true });
+  const o = parseJsonLoose(raw);
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
+  const what = typeof o.what === 'string' ? o.what.trim().slice(0, 200) : '';
+  const queries = Array.isArray(o.queries) ? o.queries.filter(q => isStr(q) && q.trim()).map(q => q.trim().slice(0, 80)).slice(0, 4) : [];
+  if (!queries.length) return null;
+  return { what: what, queries: queries };
+}
+
+async function ideaSearchQueries(idea) {
+  const sys = 'Пользователь описал идею проекта. Дай 3–4 ОЧЕНЬ КОРОТКИХ английских поисковых запроса по GitHub (каждый 2–4 слова), которыми находят похожие готовые ПРОДУКТЫ-аналоги. Бери САМО ЯДРО задачи (вход→выход) и включи самый ОЧЕВИДНЫЙ/общий вариант формулировки. Без длинных фраз и лишних слов. Верни ТОЛЬКО JSON-массив строк, без markdown.\n' +
+    'Примеры:\n' +
+    'идея «по скриншоту дизайна генерит React-компонент» → ["screenshot to code","screenshot to react","design to code"]\n' +
+    'идея «бот, который по голосу делает карусель для LinkedIn» → ["linkedin carousel","voice to post","carousel maker"]\n' +
+    'идея «self-hosted менеджер паролей» → ["password manager","self-hosted password manager"]';
+  const raw = await orChat([{ role: 'system', content: sys }, { role: 'user', content: idea }], { maxTokens: 400, temperature: 0.2, raw: true });
+  const arr = parseJsonLoose(raw);
+  if (!Array.isArray(arr)) return [];
+  return arr.filter(s => isStr(s) && s.trim().length > 0).map(s => s.trim().slice(0, 80)).slice(0, 4);
+}
+
+async function assessIdeaCompetition(idea, candidates) {
+  const list = candidates && candidates.length
+    ? candidates.map((c, i) => (i + 1) + '. ' + c.full_name + ' [' + c.stars + '⭐] — ' + String(c.description || '').slice(0, 140)).join('\n')
+    : '(поиск по GitHub не дал кандидатов)';
+  const sys = 'Идея проекта вайбкодера и СПИСОК реальных репозиториев-кандидатов с GitHub (уже найдены поиском).\n' +
+    'Оцени, насколько ниша занята ГОТОВЫМИ ПРОДУКТАМИ-аналогами. Выбери из списка ТОЛЬКО те, что реально решают ТУ ЖЕ/близкую задачу (настоящие конкуренты), игнорируй нерелевантные и библиотеки-кирпичи.\n' +
+    'Бери repo ТОЛЬКО из списка кандидатов (точные owner/name из списка). Если релевантных нет — similar пустой. Самые релевантные и звёздные аналоги ставь в similar ПЕРВЫМИ.\n' +
+    'Верни ТОЛЬКО JSON без markdown: {"level":"taken|niche|open","summary":"<рус. 1-2 предложения>","similar":[{"repo":"owner/name","note":"<чем похож этот продукт на идею>"}],"differentiate":["<как отличиться 1>","<2>"]}\n' +
+    'В summary НЕ завышай: не пиши «зрелые/популярные продукты с сотнями звёзд», если их нет. Если аналоги — мелкие пет-проекты (десятки звёзд), так честно и скажи.\n' +
+    'ПОРОГ для level (по звёздам релевантных аналогов, строго):\n' +
+    '• taken — есть ≥2 аналога с >1000★, ИЛИ хотя бы один зрелый с >5000★.\n' +
+    '• niche — релевантные аналоги есть, но все НИЖЕ ~1000★ (прототипы, пет-проекты на десятки-сотни звёзд), или их мало.\n' +
+    '• open — релевантных аналогов почти/совсем нет.';
+  const raw = await orChat([{ role: 'system', content: sys }, { role: 'user', content: 'Идея: ' + idea + '\n\nКандидаты:\n' + list }], { maxTokens: 600, temperature: 0.2, raw: true });
+  const o = parseJsonLoose(raw);
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
+  const level = (o.level === 'taken' || o.level === 'open') ? o.level : 'niche';
+  const summary = typeof o.summary === 'string' ? o.summary.trim().slice(0, 600) : '';
+  const similar = Array.isArray(o.similar) ? o.similar.map(x => x || {}).filter(x => asOwnerRepo(x.repo)).map(x => ({ repo: String(x.repo).trim(), note: typeof x.note === 'string' ? x.note.trim().slice(0, 240) : '' })).slice(0, 6) : [];
+  const differentiate = Array.isArray(o.differentiate) ? o.differentiate.filter(s => isStr(s) && s.trim().length > 0).map(s => s.trim().slice(0, 200)).slice(0, 4) : [];
+  if (!summary && !similar.length && !differentiate.length) return null;
+  return { level: level, summary: summary, similar: similar, differentiate: differentiate };
+}
+
+async function similarReposAI(full, desc) {
+  const sys = 'Пользователь смотрит GitHub-репозиторий и хочет найти ПРЯМЫЕ АНАЛОГИ / КОНКУРЕНТЫ — проекты, которые решают ТУ ЖЕ задачу (альтернативы, из которых выбирают). Назови 6–8 самых известных прямых аналогов в формате owner/repo — точные, реально существующие на GitHub.\n' +
+    'ВАЖНО: соблюдай ТИП проекта. Курс/обучалка → другие КУРСЫ; библиотека/фреймворк → другие БИБЛИОТЕКИ; приложение/инструмент → другие ПРИЛОЖЕНИЯ; awesome-список → другие СПИСКИ. Не подменяй курс фреймворком.\n' +
+    'НЕ включай сам этот репозиторий и его форки. НЕ выдумывай несуществующие. Верни ТОЛЬКО JSON-массив строк "owner/repo", без markdown.';
+  const raw = await orChat([{ role: 'system', content: sys }, { role: 'user', content: 'Репозиторий: ' + full + '\nОписание: ' + (desc || '—') }], { maxTokens: 400, temperature: 0.2, raw: true });
+  const arr = parseJsonLoose(raw);
+  if (!Array.isArray(arr)) return [];
+  const out = [];
+  for (const v of arr) {
+    const s = asOwnerRepo(v);
+    if (s && s.toLowerCase() !== String(full).toLowerCase() && !out.some(x => x.toLowerCase() === s.toLowerCase())) out.push(s);
+    if (out.length >= 8) break;
+  }
+  return out;
+}
+
+async function repoToPostAI(full, desc, readme) {
+  const ctx = 'Репозиторий: ' + full + '\nОписание: ' + (desc || '—') + (readme ? '\n\nREADME (фрагмент):\n' + String(readme).slice(0, 2200) : '');
+  const sys = 'Ты — редактор Telegram-канала про инструменты разработчика (аудитория — вайбкодеры, которые быстро делают проекты с ИИ). По репозиторию напиши готовый черновик поста для Telegram НА РУССКОМ в журнальной вёрстке:\n' +
+    '• первая строка — цепляющий **жирный** заголовок;\n' +
+    '• ниже короткий хук (1–2 предложения, почему это интересно);\n' +
+    '• 2–4 пункта «• » — что это и чем круто;\n' +
+    '• одна строка «Кому пригодится: …»;\n' +
+    '• в конце 3–5 тематических хэштегов.\n' +
+    'Объём — до ~1100 знаков. Живо, по делу, без воды. Эмодзи — умеренно, по одному в начале смысловых блоков. Не выдумывай факты сверх README. Ссылку не пиши — её подставят отдельно. Верни только текст поста.';
+  const raw = await orChat([{ role: 'system', content: sys }, { role: 'user', content: ctx }], { maxTokens: 700, temperature: 0.5 });
+  return String(raw || '').trim();
+}
+
+/* ---------- ИИ-режимы: состояние и отрисовка ---------- */
+const aiState = { task: null, oss: null, idea: null };
+
+function setKeyNeeded(el) {
+  if (!el) return;
+  el.hidden = false; el.className = 'inline-msg warn';
+  el.innerHTML = 'Этот режим работает через OpenRouter — добавьте ключ в «🔑 Ключи». <button class="btn btn-soft btn-sm" type="button" data-sheet="keys">🔑 Открыть «Мои ключи»</button>';
+}
+function renderAiQueries(sel, queries) {
+  const el = $(sel); if (!el) return;
+  if (!queries || !queries.length) { el.innerHTML = ''; return; }
+  el.innerHTML = '<span class="aq-cap">Запросы к GitHub:</span>' + queries.map(q => `<span class="aq">${esc(q)}</span>`).join('');
+}
+function renderTaskResults() {
+  const box = $('#taskResults'); if (!box) return;
+  const st = aiState.task;
+  if (!st || !st.items || !st.items.length) { box.innerHTML = ''; return; }
+  box.innerHTML = st.items.map((x, i) => repoRowHTML(x.item, { rank: i + 1, why: x.reason })).join('');
+}
+function renderOssResults() {
+  const box = $('#ossResults'); if (!box) return;
+  const st = aiState.oss;
+  if (!st || !st.items || !st.items.length) { box.innerHTML = ''; return; }
+  box.innerHTML = st.items.map(it => repoRowHTML(it)).join('');
+}
+function renderIdeaResults() {
+  const st = aiState.idea;
+  const vEl = $('#ideaVerdict'), box = $('#ideaResults'), dEl = $('#ideaDiff');
+  if (!st || !st.level) { if (vEl) { vEl.hidden = true; vEl.innerHTML = ''; } if (box) box.innerHTML = ''; if (dEl) { dEl.hidden = true; dEl.innerHTML = ''; } return; }
+  const info = { taken: ['taken', '🔴', 'Занято: есть готовые аналоги'], niche: ['niche', '🟡', 'Ниша есть, но плотной её не назвать'], open: ['open', '🟢', 'Прямых аналогов почти нет'] }[st.level] || ['niche', '🟡', 'Ниша есть, но плотной её не назвать'];
+  if (vEl) { vEl.hidden = false; vEl.className = 'ai-verdict ' + info[0]; vEl.innerHTML = `<div class="av-head"><span class="av-ico">${info[1]}</span><b>${esc(info[2])}</b></div>${st.summary ? `<p>${esc(st.summary)}</p>` : ''}`; }
+  if (box) box.innerHTML = (st.similar || []).map(x => repoRowHTML(x.item, { why: x.note })).join('');
+  if (dEl) {
+    if (st.differentiate && st.differentiate.length) { dEl.hidden = false; dEl.innerHTML = '<b>💡 Как отличиться:</b><ul>' + st.differentiate.map(s => `<li>${esc(s)}</li>`).join('') + '</ul>'; }
+    else { dEl.hidden = true; dEl.innerHTML = ''; }
+  }
+}
+
+function findRepoItem(full) {
+  const low = String(full || '').toLowerCase();
+  const pools = [repoSearch.items || []];
+  if (aiState.task && aiState.task.items) pools.push(aiState.task.items.map(x => x.item));
+  if (aiState.oss && aiState.oss.items) pools.push(aiState.oss.items);
+  if (aiState.idea && aiState.idea.similar) pools.push(aiState.idea.similar.map(x => x.item));
+  for (const pool of pools) for (const it of pool) if (it && String(it.full).toLowerCase() === low) return it;
+  return { full: full, desc: '', topics: [] };
+}
+
+function toRankCandidate(it) { return { full_name: it.full, description: it.desc, stars: it.stars, language: it.lang }; }
+
+async function ghCollectCandidates(queries, opts) {
+  opts = opts || {};
+  const f = Object.assign({}, S.ghf, { sort: 'stars', gems: false, trending: false });
+  const seen = new Map(); const errors = [];
+  for (const q of queries) {
+    let d;
+    try { d = await ghSearchPage(q, 1, f); }
+    catch (e) { errors.push(errText(e)); continue; }
+    if (!d.ok) { errors.push(d.error); continue; }
+    for (const it of d.items) { const k = it.full.toLowerCase(); if (!seen.has(k)) seen.set(k, it); }
+  }
+  const list = Array.from(seen.values()).sort((a, b) => b.stars - a.stars);
+  return { items: list.slice(0, opts.limit || 24), errors: errors };
+}
+
+/* ---------- 🎯 Под задачу ---------- */
+async function aiTaskSearch(taskRaw) {
+  const task = String(taskRaw == null ? (($('#taskInput') || {}).value || '') : taskRaw).trim();
+  const msgEl = $('#taskMsg'); const btn = $('#taskBtn');
+  if (!task) { setMsg(msgEl, 'Опишите задачу — например «парсить PDF и доставать таблицы на Python».', 'warn'); return { ok: false }; }
+  if (!keyOf('openrouter')) { setKeyNeeded(msgEl); return { ok: false, needKey: true }; }
+  if (btn) btn.disabled = true;
+  setMsg(msgEl, '✨ OpenRouter придумывает запросы к GitHub…', '');
+  renderAiQueries('#taskQueries', []);
+  aiState.task = { task: task, queries: [], items: [] }; renderTaskResults();
+  try {
+    const queries = (await taskSearchQueries(task)).slice(0, 3);
+    if (!queries.length) throw new Error('OpenRouter не вернул поисковых запросов — попробуйте описать задачу другими словами');
+    aiState.task.queries = queries; renderAiQueries('#taskQueries', queries);
+    setMsg(msgEl, '🔎 GitHub ищет по ' + queries.length + ' ' + plural(queries.length, 'запросу', 'запросам', 'запросам') + '…', '');
+    const cand = await ghCollectCandidates(queries, { limit: 24 });
+    if (!cand.items.length) throw new Error(cand.errors[0] || 'GitHub ничего не нашёл по этим запросам — попробуйте описать задачу иначе');
+    setMsg(msgEl, '🧮 OpenRouter выбирает лучшее из ' + cand.items.length + ' ' + plural(cand.items.length, 'кандидата', 'кандидатов', 'кандидатов') + '…', '');
+    const ranked = await rankReposForTask(task, cand.items.map(toRankCandidate), 5);
+    const items = [];
+    for (const r of ranked) { const it = cand.items[r.index]; if (it && !items.some(x => x.item.full === it.full)) items.push({ item: it, reason: r.reason || '' }); }
+    if (!items.length) {
+      aiState.task.items = cand.items.slice(0, 5).map(it => ({ item: it, reason: '' }));
+      renderTaskResults();
+      setMsg(msgEl, 'OpenRouter не вернул ранжирование — показываю топ-5 по звёздам из найденных GitHub.', 'warn');
+      return { ok: false, reason: 'no-rank', items: aiState.task.items };
+    }
+    aiState.task.items = items; renderTaskResults();
+    setMsg(msgEl, '🎯 Готово: топ-' + items.length + ' под вашу задачу — с объяснением, почему подойдёт.', 'ok');
+    return { ok: true, items: items };
+  } catch (e) {
+    setMsg(msgEl, 'Не получилось: ' + errText(e), 'err');
+    return { ok: false, error: errText(e) };
+  } finally { if (btn) btn.disabled = false; }
+}
+
+/* ---------- 🆓 Аналоги SaaS ---------- */
+async function aiOssSearch(saasRaw) {
+  const saas = String(saasRaw == null ? (($('#ossInput') || {}).value || '') : saasRaw).trim();
+  const msgEl = $('#ossMsg'); const btn = $('#ossBtn');
+  const whatEl = $('#ossWhat');
+  if (!saas) { setMsg(msgEl, 'Введите название платного сервиса — например Notion, Zapier, CapCut или ElevenLabs.', 'warn'); return { ok: false }; }
+  if (!keyOf('openrouter')) { setKeyNeeded(msgEl); return { ok: false, needKey: true }; }
+  if (btn) btn.disabled = true;
+  setMsg(msgEl, '✨ OpenRouter разбирает, что делает ' + saas + '…', '');
+  if (whatEl) { whatEl.hidden = true; whatEl.textContent = ''; }
+  renderAiQueries('#ossQueries', []);
+  aiState.oss = { saas: saas, what: '', queries: [], items: [] }; renderOssResults();
+  try {
+    const plan = await findOssAlternatives(saas);
+    if (!plan || !plan.queries.length) throw new Error('OpenRouter не понял сервис — напишите его название одним словом: Notion, Zapier, CapCut…');
+    aiState.oss.what = plan.what; aiState.oss.queries = plan.queries;
+    if (whatEl) { if (plan.what) { whatEl.hidden = false; whatEl.innerHTML = '<b>ℹ️ Что делает сервис:</b> ' + esc(plan.what); } else whatEl.hidden = true; }
+    renderAiQueries('#ossQueries', plan.queries);
+    setMsg(msgEl, '🔎 GitHub ищет open-source альтернативы по ' + plan.queries.slice(0, 3).length + ' ' + plural(plan.queries.slice(0, 3).length, 'запросу', 'запросам', 'запросам') + '…', '');
+    const cand = await ghCollectCandidates(plan.queries.slice(0, 3), { limit: 14 });
+    if (!cand.items.length) throw new Error(cand.errors[0] || 'GitHub ничего не нашёл — попробуйте другое название или короче');
+    aiState.oss.items = cand.items; renderOssResults();
+    setMsg(msgEl, '🆓 Нашлось ' + cand.items.length + ' open-source ' + plural(cand.items.length, 'альтернатива', 'альтернативы', 'альтернатив') + ' для ' + saas + '. Нажмите «+ Отслеживать», чтобы следить за релизами.', 'ok');
+    return { ok: true, items: cand.items, what: plan.what, queries: plan.queries };
+  } catch (e) {
+    setMsg(msgEl, 'Не получилось: ' + errText(e), 'err');
+    return { ok: false, error: errText(e) };
+  } finally { if (btn) btn.disabled = false; }
+}
+
+/* ---------- 💡 Проверка идеи ---------- */
+async function aiIdeaCheck(ideaRaw) {
+  const idea = String(ideaRaw == null ? (($('#ideaInput') || {}).value || '') : ideaRaw).trim();
+  const msgEl = $('#ideaMsg'); const btn = $('#ideaBtn');
+  if (!idea) { setMsg(msgEl, 'Опишите идею проекта — например «сервис, который по голосу делает карусель для LinkedIn».', 'warn'); return { ok: false }; }
+  if (!keyOf('openrouter')) { setKeyNeeded(msgEl); return { ok: false, needKey: true }; }
+  if (btn) btn.disabled = true;
+  setMsg(msgEl, '✨ OpenRouter придумывает, как искать конкурентов…', '');
+  renderAiQueries('#ideaQueries', []);
+  aiState.idea = null; renderIdeaResults();
+  try {
+    const queries = (await ideaSearchQueries(idea)).slice(0, 3);
+    if (!queries.length) throw new Error('OpenRouter не вернул поисковых запросов — попробуйте описать идею другими словами');
+    renderAiQueries('#ideaQueries', queries);
+    setMsg(msgEl, '🔎 GitHub ищет конкурентов по ' + queries.length + ' ' + plural(queries.length, 'запросу', 'запросам', 'запросам') + '…', '');
+    const cand = await ghCollectCandidates(queries, { limit: 16 });
+    setMsg(msgEl, '🧠 OpenRouter оценивает нишу' + (cand.items.length ? ' по ' + cand.items.length + ' ' + plural(cand.items.length, 'кандидату', 'кандидатам', 'кандидатам') : '') + '…', '');
+    const verdict = await assessIdeaCompetition(idea, cand.items.slice(0, 16).map(it => ({ full_name: it.full, description: it.desc, stars: it.stars })));
+    if (!verdict) throw new Error('OpenRouter не смог оценить нишу — попробуйте ещё раз');
+    const byFull = new Map(cand.items.map(it => [it.full.toLowerCase(), it]));
+    const similar = verdict.similar.map(s => { const it = byFull.get(s.repo.toLowerCase()) || { full: s.repo, desc: '', stars: null, forks: null, lang: '', lic: '', pushed: '', archived: false, topics: [], url: 'https://github.com/' + s.repo }; return { item: it, note: s.note || '' }; });
+    aiState.idea = { idea: idea, queries: queries, level: verdict.level, summary: verdict.summary, similar: similar, differentiate: verdict.differentiate, candidates: cand.items };
+    renderIdeaResults();
+    setMsg(msgEl, '💡 Готово: оценка ниши и ' + similar.length + ' ' + plural(similar.length, 'похожий проект', 'похожих проекта', 'похожих проектов') + '.', 'ok');
+    return { ok: true, level: verdict.level, summary: verdict.summary, similar: similar, differentiate: verdict.differentiate };
+  } catch (e) {
+    setMsg(msgEl, 'Не получилось: ' + errText(e), 'err');
+    return { ok: false, error: errText(e) };
+  } finally { if (btn) btn.disabled = false; }
+}
+
+/* ---------- ✍️ Пост для Telegram ---------- */
+async function doRepoPost(full, desc, topics) {
+  full = String(full || '').trim(); if (!full) return { ok: false };
+  if (!keyOf('openrouter')) { toast('Добавьте ключ OpenRouter в «🔑 Ключи» — тогда соберу черновик поста'); return { ok: false, needKey: true }; }
+  toast('✍️ Собираю черновик поста…');
+  let readme = '';
+  const cached = S.readmes['gh:repo:' + full];
+  if (cached && cached.text) readme = cached.text;
+  else if (!ghCoolLeft('core')) {
+    try {
+      const r = await ghFetch(GH_API + '/repos/' + full + '/readme', 'core', { 'Accept': 'application/vnd.github.raw+json' });
+      if (r.ok) { const raw = await r.text(); readme = cleanReadme(raw).slice(0, 2200); }
+    } catch (e) {}
+  }
+  try {
+    const post = await repoToPostAI(full, desc, readme);
+    if (!post) throw new Error('модель вернула пустой черновик');
+    window.__mmrLastPost = post;
+    showCopySheet(post, 'Черновик от OpenRouter — проверьте факты и добавьте ссылку перед публикацией.', '✍️ Пост для Telegram');
+    return { ok: true, post: post };
+  } catch (e) {
+    toast('Пост не получился: ' + errText(e));
+    return { ok: false, error: errText(e) };
+  }
 }
 
 /* ============================================================
@@ -2229,6 +3339,9 @@ function addRepo(raw, fromSearch) {
   S.repos.push(repo); jset(K.repos, S.repos);
   setMsg(msgEl, 'Добавлено: ' + repo + '. Релиз появится в ближайшем сборе.', 'ok');
   renderRepoTags(); renderRepoResults();
+  if (aiState.task) renderTaskResults();
+  if (aiState.oss) renderOssResults();
+  if (aiState.idea) renderIdeaResults();
   return repo;
 }
 function addOrg(raw) {
@@ -2272,31 +3385,30 @@ function renderFilterUI() {
   setSel('#fLang', f.lang || '');
   setSel('#fPeriod', String(f.period));
   setSel('#fStars', String(f.stars || 0));
+  setSel('#fSort', f.sort || 'stars');
   const sw = $('#swTrending'); if (sw) sw.setAttribute('aria-checked', String(!!f.trending));
   const tr = $('#trendRow'); if (tr) tr.classList.toggle('on', !!f.trending);
   const hint = tr ? tr.querySelector('.tr-hint') : null;
   if (hint) hint.textContent = f.trending
     ? 'Включено: ищем репозитории, созданные за последние ' + (String(f.period) === '7' ? '7' : '30') + ' дн., — по звёздам. Работает и в обычном сборе GitHub.'
     : 'Новые репозитории, созданные за последние 7–30 дней, — по звёздам. Работает и в обычном сборе GitHub.';
-}
-function renderRepoResults() {
-  const box = $('#repoResults'); if (!box) return;
-  if (!repoSearch.items.length) { box.innerHTML = ''; return; }
-  box.innerHTML = repoSearch.items.map(it => {
-    const inList = S.repos.some(r => r.toLowerCase() === it.full.toLowerCase());
-    return `<div class="rr">
-      <div class="rr-main">
-        <a class="rr-name" href="${esc(safeUrl(it.url) || '#')}" target="_blank" rel="noopener noreferrer">${esc(it.full)}</a>
-        <div class="rr-meta">★ ${esc(fmtNum(it.stars))}${it.lang ? ' · ' + esc(it.lang) : ''}${it.lic ? ' · ' + esc(it.lic) : ''}${it.pushed ? ' · пуш ' + esc(fmtDateShort(it.pushed)) : ''}</div>
-        <div class="rr-desc">${esc(it.desc || 'Без описания')}</div>
-      </div>
-      <button class="btn btn-soft btn-sm rr-add ${inList ? 'in' : ''}" type="button" data-add-repo="${esc(it.full)}" ${inList ? 'disabled' : ''}>${inList ? '✓ В списке' : '+ Отслеживать'}</button>
-    </div>`;
-  }).join('');
+  /* v2: жемчужины, без архивных, умный перевод */
+  const sg = $('#swGems'); if (sg) sg.setAttribute('aria-checked', String(!!f.gems));
+  const gr = $('#gemsRow'); if (gr) gr.classList.toggle('on', !!f.gems);
+  const gh2 = $('#gemsHint');
+  if (gh2) {
+    const nx = (typeof peekNextGem === 'function') ? peekNextGem() : null;
+    gh2.textContent = f.gems
+      ? ('Включено: сейчас крутанёт topic:' + (nx ? nx.topic : '…') + ' · ' + (nx ? nx.band : '…') + '. Нажмите «Найти» — будет следующая жемчужина.')
+      : 'Листает темы (llm, ai-agents, rag, automation, self-hosted, cli, audio, video, mcp, …) и диапазоны звёзд по кругу — находит недооценённые проекты.';
+  }
+  const na = $('#fNoArch'); if (na) na.checked = !!f.noArch;
+  const sm = $('#fSmart'); if (sm) { sm.checked = f.smart !== false; sm.disabled = !keyOf('openrouter'); }
+  const sh = $('#smartHint'); if (sh) sh.hidden = !!keyOf('openrouter');
 }
 function renderSettings() {
   renderTopicTags(); renderRepoTags(); renderOrgTags(); renderQuickTopics(); renderSources(); renderFilterUI();
-  renderChannelTags(); renderRepoResults();
+  renderChannelTags();
 }
 
 /* ---------- ключи ---------- */
@@ -2306,6 +3418,7 @@ const MODEL_OPTIONS = [
   ['nvidia/nemotron-3-ultra-550b-a55b:free', 'NVIDIA Nemotron 3 Ultra 550B — бесплатно'],
   ['openrouter/free', 'Free Models Router — бесплатно'],
   ['qwen/qwen4-35b-a3b', 'Qwen4 35B A3B — дёшево'],
+  ['openai/gpt-4o-mini', 'OpenAI GPT-4o mini — дёшево, надёжный JSON'],
   ['deepseek/deepseek-v4.1-flash-1214', 'DeepSeek V4.1 Flash — дёшево'],
   ['openai/gpt-oss-20b', 'gpt-oss-20b — дёшево'],
   ['z-ai/glm-5.3:free', 'Z.ai GLM 5.3 — бесплатно (часто занята)']
@@ -2470,6 +3583,7 @@ function openSheet(name) {
   const sh = document.getElementById('sheet-' + name); if (!sh) return;
   if (activeSheet) closeSheet(true);
   if (name === 'settings') renderSettings();
+  if (name === 'search' && typeof renderSearchSheet === 'function') renderSearchSheet();
   if (name === 'keys') updateKeyStatuses();
   const scrim = $('#scrim');
   scrim.hidden = false; sh.hidden = false;
@@ -2564,6 +3678,13 @@ function bindEvents() {
     let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
     setMsg($('#copyMsg'), ok ? 'Скопировано ✓' : 'Текст выделен — удерживайте палец и выберите «Копировать».', ok ? 'ok' : 'warn');
   });
+  const cpb = $('#copyBtn');
+  if (cpb) cpb.addEventListener('click', async () => {
+    const ta = $('#copyArea'); if (!ta) return;
+    const ok = await copyText(ta.value);
+    setMsg($('#copyMsg'), ok ? 'Скопировано ✓' : 'Буфер обмена недоступен — выделите текст и скопируйте вручную.', ok ? 'ok' : 'warn');
+    toast(ok ? '📋 Скопировано' : 'Выделите текст и скопируйте вручную');
+  });
 
   on($('#chips'), 'click', '[data-filter]', (ev, b) => { S.filter = b.dataset.filter; renderChips(); renderFeed(); });
   const q = $('#q');
@@ -2580,6 +3701,8 @@ function bindEvents() {
     else if (act === 'sum') await doSummarizeUI(btn, card);
     else if (act === 'readme') await doReadmeFetch(btn, card);
     else if (act === 'readme-sum') await doReadmeSumUI(btn, card);
+    else if (act === 'similar') await openSimilar(card.repo || card.title, card.desc || '', card.topics || []);
+    else if (act === 'post') await doRepoPost(card.repo || card.title, card.desc || '', card.topics || []);
   });
 
   /* темы */
@@ -2606,15 +3729,8 @@ function bindEvents() {
   if (chInput) chInput.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); chAdd.click(); } });
   on($('#channelTags'), 'click', '[data-rm-channel]', (ev, b) => { const i = Number(b.dataset.rmChannel); if (i >= 0 && i < S.channels.length) { S.channels.splice(i, 1); jset(K.channels, S.channels); renderChannelTags(); } });
 
-  /* поиск репозиториев по темам */
-  const rsBtn = $('#repoSearchBtn'); const rsInput = $('#repoSearchInput');
-  if (rsBtn) rsBtn.addEventListener('click', () => searchRepos(rsInput ? rsInput.value : ''));
-  if (rsInput) rsInput.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); searchRepos(rsInput.value); } });
-  on($('#quickTopics'), 'click', '[data-q]', (ev, b) => { if (rsInput) rsInput.value = b.dataset.q; searchRepos(b.dataset.q); });
-  on($('#repoResults'), 'click', '[data-add-repo]', (ev, b) => { addRepo(b.dataset.addRepo, true); });
-  ['#fLang', '#fPeriod', '#fStars'].forEach(id => { const el = $(id); if (!el) return; el.addEventListener('change', () => { S.ghf = sanitizeGhf({ lang: $('#fLang').value, period: $('#fPeriod').value, stars: Number($('#fStars').value), trending: S.ghf.trending }); jset(K.ghf, S.ghf); renderFilterUI(); renderBar(); scheduleRepoSearch(); }); });
-  const swT = $('#swTrending');
-  if (swT) swT.addEventListener('click', () => { S.ghf.trending = !S.ghf.trending; jset(K.ghf, S.ghf); renderFilterUI(); renderBar(); scheduleRepoSearch(); });
+  /* поиск по GitHub v2: вкладки, жемчужины, сортировка, «Показать ещё», ИИ-режимы */
+  bindSearchEvents();
 
   /* источники */
   on($('#sourceList'), 'click', '[data-src]', (ev, b) => { const k = b.dataset.src; if (!SRC[k]) return; S.sources[k] = !S.sources[k]; jset(K.sources, S.sources); renderSources(); });
@@ -2689,7 +3805,17 @@ function init() {
     sendTelegram: sendTelegram, translateTop5: translateTop5, buildMarkdown: buildMarkdown, buildTelegramHtml: buildTelegramHtml, buildExport: buildExport,
     applyImport: applyImport, doImportFile: doImportFile, searchRepos: searchRepos, openSheet: openSheet, closeSheet: closeSheet,
     addTopic: addTopic, addRepo: addRepo, addOrg: addOrg, addChannel: addChannel, buildGhQuery: buildGhQuery, proxied: proxied,
-    keyOf: keyOf, modelOf: modelOf, xaiModelOf: xaiModelOf, getLastRate: () => lastRate, getRepoSearch: () => repoSearch
+    keyOf: keyOf, modelOf: modelOf, xaiModelOf: xaiModelOf, getLastRate: () => lastRate, getRepoSearch: () => repoSearch,
+    /* v2: GitHub-поиск, очередь и cooldown, ИИ-режимы */
+    ghFetch: ghFetch, ghStats: ghStats, ghCool: ghCool, ghCoolLeft: ghCoolLeft, ghNoteLimit: ghNoteLimit, ghResetCooldown: ghResetCooldown, ghLimitMsg: ghLimitMsg,
+    ghCheckToken: ghCheckToken, fetchLanguages: fetchLanguages, langBarHTML: langBarHTML, loadMoreRepos: loadMoreRepos,
+    GEM_TOPICS: GEM_TOPICS, GEM_BANDS: GEM_BANDS, PRESET_GROUPS: PRESET_GROUPS, presetByKey: presetByKey, nextGemPick: nextGemPick, peekNextGem: peekNextGem,
+    normSearchItem: normSearchItem, ghSearchURL: ghSearchURL, fmtAgo: fmtAgo, similarFallbackQuery: similarFallbackQuery, findRepoItem: findRepoItem,
+    orChat: orChat, parseJsonLoose: parseJsonLoose, translateToGithubQuery: translateToGithubQuery,
+    taskSearchQueries: taskSearchQueries, rankReposForTask: rankReposForTask, findOssAlternatives: findOssAlternatives,
+    ideaSearchQueries: ideaSearchQueries, assessIdeaCompetition: assessIdeaCompetition, similarReposAI: similarReposAI, repoToPostAI: repoToPostAI,
+    aiTaskSearch: aiTaskSearch, aiOssSearch: aiOssSearch, aiIdeaCheck: aiIdeaCheck, aiState: aiState, openSimilar: openSimilar, doRepoPost: doRepoPost,
+    showCopySheet: showCopySheet, switchSearchTab: switchSearchTab, renderSearchSheet: renderSearchSheet, setKeyNeeded: setKeyNeeded
   };
   document.documentElement.dataset.ready = '1';
 }
