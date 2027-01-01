@@ -2688,6 +2688,7 @@ async function ghFetch(url, resource, extraHeaders) {
 /* ---------- поиск репозиториев: модели, запросы, пагинация ---------- */
 let repoSearch = { q: '', items: [], loading: false, shown: false, seq: 0, page: 1, totalCount: 0, hasMore: false, hiddenArch: 0, lastQuery: '', kind: 'normal', gem: null, smartFrom: '', smartTo: '', smartFailed: false, moreLoading: false };
 let searchTimer = null;
+let smartTrCache = null;   /* кэш перевода русского запроса на время сессии: смена сортировки/фильтров не зовёт OpenRouter заново */
 
 function normSearchItem(it) {
   it = it || {};
@@ -2827,9 +2828,13 @@ async function searchRepos(qRaw, opts) {
     /* умный русский поиск: кириллица + ключ OpenRouter + включён чекбокс */
     let qEff = q;
     if (!gems && q && CYR_RE.test(q) && f.smart !== false && keyOf('openrouter')) {
-      setRepoStatus('✨ Перевожу запрос на язык GitHub через OpenRouter…', '');
-      const tr = await translateToGithubQuery(q);
-      if (seq !== repoSearch.seq) return { ok: false, stale: true };
+      let tr = (smartTrCache && smartTrCache.from === q) ? smartTrCache.to : '';
+      if (!tr) {
+        setRepoStatus('✨ Перевожу запрос на язык GitHub через OpenRouter…', '');
+        tr = await translateToGithubQuery(q);
+        if (seq !== repoSearch.seq) return { ok: false, stale: true };
+        if (tr) smartTrCache = { from: q, to: tr };
+      }
       if (tr && tr !== q) { qEff = tr; repoSearch.smartFrom = q; repoSearch.smartTo = tr; setQueryChip(tr, 'smart'); }
       else if (!tr) { repoSearch.smartFailed = true; }
     }
