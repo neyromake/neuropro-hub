@@ -774,7 +774,7 @@
       <div class="field">
         <label class="label" for="key-tgToken"><span>Telegram Bot Token</span><span class="st off" id="st-tgToken">не задано</span></label>
         <span class="pw"><input class="input" id="key-tgToken" type="password" placeholder="123456789:AA…" autocomplete="off" autocapitalize="off" spellcheck="false" data-key="tgToken"><button type="button" class="eye" data-eye="key-tgToken" aria-label="Показать или скрыть ключ">👁</button></span>
-        <span class="sub-label">Chat ID</span>
+        <div class="sub-label-row"><span class="sub-label">Chat ID</span><span class="st off" id="st-tgChat">не задано</span></div>
         <input class="input" id="key-tgChat" placeholder="например 123456789" inputmode="numeric" autocomplete="off" spellcheck="false" data-key="tgChat" aria-label="Telegram Chat ID">
         <p class="hint">Бот: <code>@BotFather</code> → <code>/newbot</code>. Свой chat_id узнайте у <code>@userinfobot</code>. Если сеть не пустит — радар скопирует готовый текст для вставки вручную.</p>
         <div class="tg-grid">
@@ -848,7 +848,7 @@
     <h4><span class="step-num">3</span> OpenRouter — «✨ Выжимка на русском»</h4>
     <ol>
       <li>Зарегистрируйтесь на <a href="https://openrouter.ai" target="_blank" rel="noopener noreferrer">openrouter.ai</a> → «Keys» → <b>Create Key</b> → скопируйте ключ (<code>sk-or-v1-…</code>).</li>
-      <li>В «🔑 Ключи» вставьте его в <b>OpenRouter API Key</b>. Модель по умолчанию — бесплатная (с пометкой <code>:free</code>).</li>
+      <li>В «🔑 Ключи» вставьте его в <b>OpenRouter API Key</b>. Модель по умолчанию — бесплатная <code>nvidia/nemotron-3.5-lightning:free</code> (с пометкой <code>:free</code>).</li>
       <li>На карточках появится <b>«✨ Выжимка»</b>: модель переведёт суть и напишет «Зачем это мне». Кнопка <b>«✨ Перевести топ-5»</b> обработает пять верхних карточек разом.</li>
     </ol>
     <p>Модели с суффиксом <code>:free</code> стоят $0. Список моделей можно обновить кнопкой «Загрузить модели». Выжимка и перевод README делают ровно один запрос на нажатие.</p>
@@ -1003,7 +1003,8 @@ const DEF_REPOS = ['ggml-org/llama.cpp', 'CopilotKit/OpenBot', 'NousResearch/her
 const DEF_ORGS = ['ggml-org', 'NousResearch', 'CopilotKit'];
 const DEF_SOURCES = { github: true, hn: true, hf: true, youtube: false, x: false, reels: false };
 const DEF_GHF = { lang: '', period: 'all', stars: 0, trending: false };
-const DEF_KEYS = { github: '', openrouter: '', model: 'z-ai/glm-5.3:free', youtube: '', scrapecreators: '', xai: '', xaiModel: '', tgToken: '', tgChat: '', proxy: '' };
+const DEF_KEYS = { github: '', openrouter: '', model: 'nvidia/nemotron-3.5-lightning:free', youtube: '', scrapecreators: '', xai: '', xaiModel: '', tgToken: '', tgChat: '', proxy: '' };
+const LEGACY_DEFAULT_MODEL = 'z-ai/glm-5.3:free';
 const DEF_META = { lastRun: null, sources: null, lastError: null, skipped: [] };
 
 /* ---------- стартовый набор проверенных карточек (собрано 1 января 2027, только открытые API без ключей) ---------- */
@@ -1074,6 +1075,8 @@ function loadState() {
   S.channels = asArr(jget(K.channels, null)).filter(isStr).map(s => s.trim()).filter(Boolean).slice(0, 8);
   S.ghf = sanitizeGhf(jget(K.ghf, null));
   S.keys = Object.assign({}, DEF_KEYS, pickKeyStrings(jget(K.keys, null)));
+  /* старый дефолт GLM 5.3 отдавал 429/пустой ответ — тихо переводим сохранённый дефолт на новую модель */
+  if (S.keys.model === LEGACY_DEFAULT_MODEL) { S.keys.model = DEF_KEYS.model; jset(K.keys, S.keys); }
   S.saved = {};
   const sv = jget(K.saved, null);
   if (sv && typeof sv === 'object') for (const [id, c] of Object.entries(sv)) { const card = sanitizeCard(c, id); if (card) S.saved[card.id || id] = card; }
@@ -1336,26 +1339,64 @@ async function copyText(text) {
 }
 
 /* ---------- дайджест ---------- */
+const RADAR_URL = 'https://pro.neyroautomation.com/radar/';
+const SRC_ICO = { github: '🐙', hn: '📰', hf: '🤗', youtube: '▶️', x: '✖️', reels: '🎬' };
+const TG_LIMIT = 3900;   /* жёсткий запас под лимит Telegram 4096 знаков */
 function digestList() { return visibleCards().slice(0, 10); }
-function buildMarkdown(list) {
+function tgDate(d) {
+  const p = n => String(n).padStart(2, '0');
+  return p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + d.getFullYear();
+}
+function tgModeLabel(mode, n) { return mode === 'saved' ? 'избранное' : ('топ-' + n); }
+function tgMetaLine(c) {
+  const bits = [(SRC[c.src] || {}).label || c.src];
+  const dt = c.date && parseDate(c.date) ? fmtDate(c.date) : '';
+  if (dt) bits.push(dt);
+  if (c.metric != null && c.unit) bits.push(c.unit + ' ' + fmtNum(c.metric));
+  else if (c.metric != null && isFinite(Number(c.metric))) bits.push(fmtNum(c.metric));
+  if (c.lic) bits.push(String(c.lic).slice(0, 16));
+  return bits.join(' · ');
+}
+function tgDescRaw(c, maxLen) {
+  if (!(maxLen > 0)) return [];
+  const sm = S.summaries[c.id];
+  const raw = (sm && sm.t) ? String(sm.t) : (c.desc ? String(c.desc) : '');
+  if (!raw) return [];
+  return raw.replace(/\r/g, '').split(/\n+/).map(s => s.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 2)
+    .map(s => s.length > maxLen ? (s.slice(0, maxLen - 1).trimEnd() + '…') : s);
+}
+function tgItemHtml(c, i, descMax) {
+  const ico = SRC_ICO[c.src] || '•';
+  const link = safeUrl(c.url);
+  const title = esc(String(c.title || '').replace(/\s+/g, ' ').slice(0, 160));
+  const head = (i + 1) + '. ' + ico + ' ' + (link ? `<a href="${esc(link)}"><b>${title}</b></a>` : `<b>${title}</b>`);
+  const meta = '<i>' + esc(tgMetaLine(c)) + '</i>';
+  const desc = tgDescRaw(c, descMax).map(esc).join('\n');
+  return [head, meta, desc].filter(Boolean).join('\n');
+}
+function buildMarkdown(list, mode) {
   list = list || digestList();
   const now = new Date();
   const lines = [];
   lines.push('📡 Мой мини-радар — ' + now.getDate() + ' ' + MON[now.getMonth()] + ' ' + now.getFullYear());
+  lines.push('_' + tgDate(now) + ' · ' + tgModeLabel(mode, list.length) + ' · собрано без лишнего шума_');
   lines.push('');
   if (!list.length) lines.push('(в ленте пока пусто)');
   list.forEach((c, i) => {
-    const src = (SRC[c.src] || {}).label || c.src;
-    const bits = [src];
-    if (c.date && parseDate(c.date)) bits.push(fmtDate(c.date));
-    if (c.metric != null && c.unit) bits.push(c.unit + ' ' + fmtNum(c.metric));
-    lines.push((i + 1) + '. ' + c.title);
-    if (c.desc) lines.push('   ' + String(c.desc).replace(/\s+/g, ' ').slice(0, 220));
-    lines.push('   ' + bits.join(' · '));
-    if (c.url) lines.push('   ' + c.url);
-    const sm = S.summaries[c.id]; if (sm) lines.push('   ✨ ' + String(sm.t).replace(/\n+/g, ' '));
+    const ico = SRC_ICO[c.src] || '•';
+    const link = safeUrl(c.url);
+    const title = String(c.title || '').replace(/\s+/g, ' ').slice(0, 160).replace(/([\[\]])/g, '\\$1');
+    lines.push((i + 1) + '. ' + ico + ' ' + (link ? '[' + title + '](' + link + ')' : title));
+    lines.push('   _' + tgMetaLine(c) + '_');
+    const dl = tgDescRaw(c, 200);
+    if (dl.length) {
+      const isSm = !!(S.summaries[c.id] && S.summaries[c.id].t);
+      dl.forEach((s, k) => lines.push('   ' + (k === 0 && isSm ? '✨ ' : '') + s));
+    }
     lines.push('');
   });
+  lines.push('> Собрано в «Моём мини-радаре» · свежие даты сверху');
+  lines.push('> ' + RADAR_URL);
   return lines.join('\n').trim() + '\n';
 }
 async function copyDigest() {
@@ -1374,17 +1415,25 @@ function showCopySheet(text, note) {
   openSheet('copy');
   setTimeout(() => { try { if (ta) { ta.scrollTop = 0; } } catch (e) {} }, 360);
 }
-function buildTelegramHtml(list) {
-  const head = '📡 <b>Мой мини-радар</b> — ' + fmtDateShort(new Date().toISOString());
-  const rows = list.map((c, i) => {
-    const title = esc(String(c.title).slice(0, 160));
-    const link = safeUrl(c.url);
-    const bits = [(SRC[c.src] || {}).label || c.src];
-    if (c.metric != null && c.unit) bits.push(esc(c.unit) + ' ' + esc(fmtNum(c.metric)));
-    return (i + 1) + '. ' + (link ? `<a href="${esc(link)}">${title}</a>` : title) + ' — ' + bits.join(', ');
-  });
-  let text = head + '\n\n' + rows.join('\n');
-  if (text.length > 3900) text = text.slice(0, 3900) + '\n…';
+function buildTelegramHtml(list, mode) {
+  list = list || digestList();
+  const now = new Date();
+  const head = '<b>📡 Мой мини-радар · Дайджест</b>\n<i>' + tgDate(now) + ' · ' + tgModeLabel(mode, list.length) + ' · собрано без лишнего шума</i>';
+  const foot = '<blockquote>Собрано в «Моём мини-радаре» · свежие даты сверху</blockquote>\n<a href="' + esc(RADAR_URL) + '">Открыть радар →</a>';
+  const compose = (items, tail) => head + '\n\n' + (items.length ? items.join('\n\n') : '(в ленте пока пусто)') + (tail ? '\n' + tail : '') + '\n\n' + foot;
+  /* собираем с полными описаниями, затем аккуратно укорачиваем, пока не влезем в 4096 знаков Telegram */
+  let text = compose(list.map((c, i) => tgItemHtml(c, i, 170)));
+  if (text.length > TG_LIMIT) text = compose(list.map((c, i) => tgItemHtml(c, i, 90)));
+  let withDesc = list.length;
+  while (text.length > TG_LIMIT && withDesc > 0) {
+    withDesc--;
+    text = compose(list.map((c, i) => tgItemHtml(c, i, i < withDesc ? 90 : 0)));
+  }
+  let n = list.length;
+  while (text.length > TG_LIMIT && n > 1) {
+    n--;
+    text = compose(list.slice(0, n).map((c, i) => tgItemHtml(c, i, 0)), '…');
+  }
   return text;
 }
 
@@ -1783,7 +1832,7 @@ async function collectReels() {
         const url = re.url || (re.shortcode ? 'https://www.instagram.com/reel/' + re.shortcode + '/' : '');
         if (!url) continue;
         const cap = String(re.caption || re.title || '').replace(/\s+/g, ' ').trim();
-        const plays = firstNum(re.play_count, re.video_play_count, re.view_count, re.ig_play_count, re.playCount);
+        const plays = firstNum(re.video_view_count, re.play_count, re.video_play_count, re.view_count, re.ig_play_count, re.playCount);
         const likes = firstNum(re.like_count, re.likes);
         const metric = plays != null ? plays : likes;
         out.push({
@@ -1916,25 +1965,42 @@ async function orChat(messages, opts) {
   opts = opts || {};
   const key = keyOf('openrouter'); if (!key) throw new Error('не добавлен ключ OpenRouter');
   const model = modelOf();
-  const r = await apiFetch('https://openrouter.ai/api/v1/chat/completions', {
+  const body = JSON.stringify({
+    model: model, messages: messages, temperature: 0.3, max_tokens: opts.maxTokens || 400,
+    /* reasoning-модели OpenRouter иначе съедают весь бюджет токенов на размышления и отдают пустой content */
+    reasoning: { max_tokens: 64 }
+  });
+  const call = () => apiFetch('https://openrouter.ai/api/v1/chat/completions', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key, 'X-Title': 'My Mini Radar' },
-    body: JSON.stringify({ model: model, messages: messages, temperature: 0.3, max_tokens: opts.maxTokens || 260 })
+    body: body
   }, { timeout: 60000 });
-  const d = await r.json().catch(() => null);
+  let r = await call();
+  let d = await r.json().catch(() => null);
+  if (r.status === 429) {
+    /* бесплатные модели иногда заняты — один мягкий повтор через ~1,5 с */
+    await new Promise(res => setTimeout(res, 1500));
+    r = await call();
+    d = await r.json().catch(() => null);
+  }
   if (!r.ok) {
     const em = d && d.error && (d.error.message || d.error);
+    if (r.status === 429) throw new Error('бесплатная модель сейчас перегружена (429) — попробуйте через минуту или выберите другую в «🔑 Ключи»' + (isStr(em) ? ' · ' + em : ''));
     throw new Error(isStr(em) ? em : ('OpenRouter ответил ' + r.status));
   }
-  const txt = d && d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
-  if (!txt) throw new Error('модель вернула пустой ответ');
+  const msg = d && d.choices && d.choices[0] && d.choices[0].message;
+  const txt = msg && msg.content;
+  if (!txt) {
+    const rs = msg && (msg.reasoning || msg.reasoning_content);
+    throw new Error(rs ? 'модель вернула пустой текст — всё ушло в размышления. Выберите другую модель в «🔑 Ключи»' : 'модель вернула пустой ответ');
+  }
   return String(txt).replace(/\*\*/g, '').replace(/^#+\s*/gm, '').trim();
 }
 async function summarizeCard(card) {
   const text = await orChat([
     { role: 'system', content: 'Ты — внимательный редактор «Моего мини-радара». Отвечай только по-русски, кратко и по делу, без воды и без markdown.' },
     { role: 'user', content: 'Заголовок: ' + card.title + '\nИсточник: ' + ((SRC[card.src] || {}).label || card.src) + '\nОписание: ' + (card.desc || 'нет') + '\nСсылка: ' + (card.url || '') + '\n\nНапиши ровно две строки:\nСуть: одно-два предложения, что это такое.\nЗачем это мне: одна конкретная мысль, как это применить тому, кто автоматизирует работу с ИИ (вайбкодер, автоматизатор).\nВсего не больше 45 слов.' }
-  ], { maxTokens: 220 });
+  ], { maxTokens: 400 });
   S.summaries[card.id] = { t: text.slice(0, 700), at: new Date().toISOString(), model: modelOf() };
   jset(K.summaries, S.summaries);
   return S.summaries[card.id];
@@ -1984,7 +2050,7 @@ async function summarizeReadme(card) {
   const text = await orChat([
     { role: 'system', content: 'Ты — внимательный редактор. Отвечай только по-русски, кратко, без воды и без markdown.' },
     { role: 'user', content: 'Это начало README репозитория ' + (card.repo || card.title) + ' (' + (card.url || '') + '):\n\n' + rd.text + '\n\nПереведи по-русски в двух коротких предложениях: что это за проект и чем он полезен. Не больше 35 слов.' }
-  ], { maxTokens: 200 });
+  ], { maxTokens: 400 });
   S.summaries[card.id + '#readme'] = { t: text.slice(0, 600), at: new Date().toISOString(), model: modelOf() };
   jset(K.summaries, S.summaries);
   return S.summaries[card.id + '#readme'];
@@ -2012,7 +2078,7 @@ async function sendTelegram(which) {
   if (!/^\d+:[\w-]+$/.test(token)) { say('Токен бота выглядит не так: он вида 123456789:AA…', 'warn'); return { ok: false, error: 'формат токена' }; }
   const list = which === 'saved' ? sortCards(Object.values(S.saved)).slice(0, 10) : visibleCards().slice(0, 5);
   if (!list.length) { say(which === 'saved' ? 'Сохранённых карточек пока нет — отметьте ⭐ пару штук.' : 'В ленте нет карточек для отправки.', 'warn'); return { ok: false, error: 'пусто' }; }
-  const text = buildTelegramHtml(list);
+  const text = buildTelegramHtml(list, which === 'saved' ? 'saved' : 'top');
   say('Отправляю в Telegram…', '');
   try {
     const res = await apiFetch('https://api.telegram.org/bot' + token + '/sendMessage', {
@@ -2027,7 +2093,7 @@ async function sendTelegram(which) {
     }
     throw new Error((data && data.description) || ('Telegram ответил ' + res.status));
   } catch (e) {
-    const md = buildMarkdown(list);
+    const md = buildMarkdown(list, which === 'saved' ? 'saved' : 'top');
     window.__mmrLastDigest = md;
     const copied = await copyText(md);
     if (copied) say('⚠️ Telegram не принял: ' + errText(e) + '. Скопировали готовый Markdown — вставьте его в чат вручную.', 'warn');
@@ -2226,14 +2292,14 @@ function renderSettings() {
 
 /* ---------- ключи ---------- */
 const MODEL_OPTIONS = [
-  ['z-ai/glm-5.3:free', 'Z.ai GLM 5.3 — бесплатно'],
   ['nvidia/nemotron-3.5-lightning:free', 'NVIDIA Nemotron 3.5 Lightning — бесплатно'],
   ['google/gemma-4-31b-it:free', 'Google Gemma 4 31B — бесплатно'],
   ['nvidia/nemotron-3-ultra-550b-a55b:free', 'NVIDIA Nemotron 3 Ultra 550B — бесплатно'],
   ['openrouter/free', 'Free Models Router — бесплатно'],
   ['qwen/qwen4-35b-a3b', 'Qwen4 35B A3B — дёшево'],
   ['deepseek/deepseek-v4.1-flash-1214', 'DeepSeek V4.1 Flash — дёшево'],
-  ['openai/gpt-oss-20b', 'gpt-oss-20b — дёшево']
+  ['openai/gpt-oss-20b', 'gpt-oss-20b — дёшево'],
+  ['z-ai/glm-5.3:free', 'Z.ai GLM 5.3 — бесплатно (часто занята)']
 ];
 function fillModelSelect(list) {
   const sel = $('#modelSel'); if (!sel) return;
@@ -2279,7 +2345,7 @@ function saveKeysSoon() {
 function clearAllKeys() {
   S.keys = Object.assign({}, DEF_KEYS);
   jset(K.keys, S.keys);
-  syncKeyInputs(); fillModelSelect(); updateKeyStatuses();
+  syncKeyInputs(); fillModelSelect(); updateKeyStatuses(); renderFeed();
   const note = $('#keysSaved'); if (note) note.textContent = 'Все ключи удалены из этого браузера.';
   toast('Ключи очищены');
 }
@@ -2556,6 +2622,8 @@ function bindEvents() {
       const el = ev.target.closest('[data-key]'); if (!el) return;
       S.keys[el.dataset.key] = el.value.trim();
       saveKeysSoon(); updateKeyStatuses();
+      /* кнопки «✨ Выжимка» зависят от ключа OpenRouter — перерисовываем ленту сразу, без перезагрузки */
+      if (el.dataset.key === 'openrouter') renderFeed();
     });
     keysSheet.addEventListener('click', ev => {
       const eye = ev.target.closest('[data-eye]');
@@ -2609,7 +2677,7 @@ function init() {
     S: S, K: K, SRC: SRC, SEED: SEED, DEF_TOPICS: DEF_TOPICS, DEF_REPOS: DEF_REPOS,
     run: runCollect, render: render, renderBar: renderBar, visibleCards: visibleCards, baseCards: baseCards, sortCards: sortCards,
     summarizeCard: summarizeCard, summarizeReadme: summarizeReadme, loadReadme: loadReadme,
-    sendTelegram: sendTelegram, translateTop5: translateTop5, buildMarkdown: buildMarkdown, buildExport: buildExport,
+    sendTelegram: sendTelegram, translateTop5: translateTop5, buildMarkdown: buildMarkdown, buildTelegramHtml: buildTelegramHtml, buildExport: buildExport,
     applyImport: applyImport, doImportFile: doImportFile, searchRepos: searchRepos, openSheet: openSheet, closeSheet: closeSheet,
     addTopic: addTopic, addRepo: addRepo, addOrg: addOrg, addChannel: addChannel, buildGhQuery: buildGhQuery, proxied: proxied,
     keyOf: keyOf, modelOf: modelOf, xaiModelOf: xaiModelOf, getLastRate: () => lastRate, getRepoSearch: () => repoSearch
