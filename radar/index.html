@@ -3411,7 +3411,8 @@ async function repoToPostAI(full, desc, readme) {
     '• одна строка «Кому пригодится: …»;\n' +
     '• в конце 3–5 тематических хэштегов.\n' +
     'Объём — до ~1100 знаков. Живо, по делу, без воды. Эмодзи — умеренно, по одному в начале смысловых блоков. Не выдумывай факты сверх README. Ссылку не пиши — её подставят отдельно. Верни только текст поста.';
-  const raw = await orChat([{ role: 'system', content: sys }, { role: 'user', content: ctx }], { maxTokens: 700, temperature: 0.5, lang: 'ru' });
+  /* запас по токенам: у reasoning-моделей max_tokens делится между «размышлениями» и текстом — 700 обрезало хвост поста (хэштеги) */
+  const raw = await orChat([{ role: 'system', content: sys }, { role: 'user', content: ctx }], { maxTokens: 1100, temperature: 0.5, lang: 'ru' });
   return String(raw || '').trim();
 }
 
