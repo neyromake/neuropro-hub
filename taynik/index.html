@@ -274,6 +274,10 @@ body::before{
 @media (min-width:1040px){.code-btn{width:auto;min-width:112px;padding:0 13px}}
 .code-err{margin:0;padding:5px 10px;border-radius:10px;font-size:12.8px;line-height:1.3;color:#8E2415;
   background:#FDE4DC;border:1px solid #E9A595;text-align:center}
+.code-err.is-info{color:#7A4A12;background:#FFF3D9;border-color:#EBC68E}
+.code-err a{color:#B4530F;font-weight:700;text-decoration:underline;text-underline-offset:2px}
+/* пока под полем показано сообщение, подсказка уступает ему место — карточка не переполняется */
+.slot.has-err .slot-sub{height:0;padding:0;margin:0;overflow:hidden;opacity:0}
 
 /* ---------- обратный отсчёт ---------- */
 .count{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%}
@@ -357,6 +361,20 @@ body::before{
 .m-cta:hover{filter:brightness(1.04)}
 .m-cta:active{transform:translateY(1px) scale(.995)}
 .m-cta:focus-visible{outline:2.5px solid #B4530F;outline-offset:3px}
+.m-dl{display:flex;align-items:center;justify-content:center;gap:9px;min-height:50px;margin:10px auto 0;padding:11px 18px;border-radius:16px;text-decoration:none;
+  font-weight:800;font-size:15.5px;line-height:1.15;color:#7A3B0C;text-align:center;
+  background:linear-gradient(180deg,#FFFDF7,#F8EBD3);border:1.5px solid #D9AF76;
+  box-shadow:inset 0 1px 0 #FFF, 0 10px 20px -14px rgba(120,80,35,.65);transition:transform .15s, filter .15s, border-color .2s}
+.m-dl:hover{border-color:#C8924A;filter:brightness(1.02)}
+.m-dl:active{transform:translateY(1px) scale(.995)}
+.m-dl:focus-visible{outline:2.5px solid #B4530F;outline-offset:3px}
+.m-dl-ico{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;flex:none;
+  background:linear-gradient(180deg,#FFC46E,#F68E22);color:#3A1B00;font-size:15px;font-weight:900;line-height:1}
+.m-dl-note{margin:7px auto 0;max-width:440px;font-size:12.6px;line-height:1.4;color:#8A7458;text-align:center}
+.m-dl-note a{color:#B4530F;font-weight:700}
+.m-dl-note-stale{margin-top:12px;max-width:none;padding:10px 12px;border-radius:14px;background:#FFF2DC;border:1px solid #EBC68E;color:#4E3A24;font-size:13px;line-height:1.45;text-align:left}
+.m-linkbtn{display:inline;margin:0;padding:2px 0;border:0;background:none;font-family:inherit;font-size:13px;font-weight:800;color:#B4530F;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.m-linkbtn:focus-visible{outline:2.5px solid #B4530F;outline-offset:2px;border-radius:6px}
 .m-url{margin-top:7px;font-family:var(--mono);font-size:11.5px;line-height:1.4;color:#8A7458;text-align:center;word-break:break-all}
 .m-install{margin-top:12px;border-top:1px dashed rgba(200,155,98,.6);padding-top:2px;text-align:left}
 .m-install summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;list-style:none;font-size:14px;font-weight:700;line-height:1.3;color:var(--ink)}
@@ -434,8 +452,13 @@ body::before{
 
   /* Конфиг слотов: на сайте — slots.json, в мини-аппе — вшит сюда. */
   var INLINE_SLOTS = null;
-  var STORE_PREFIX = 'taynik:v3:slot:';
-  var STORE_LEGACY = 'taynik:v2:slot:';
+  var STORE_PREFIX = 'taynik:v4:slot:';
+  var STORE_V3 = 'taynik:v3:slot:';
+  var STORE_V2 = 'taynik:v2:slot:';
+  /* адрес сервера проверки кодовых слов (Cloudflare Worker) */
+  var API_BASE = 'https://taynik-server.neyroautomation.workers.dev';
+  /* ссылка на скачивание ZIP-пакета живёт 15 минут; свежей считаем первые 14 */
+  var DL_FRESH_MS = 14 * 60 * 1000;
   var SEAL_BLOB = 'M110.0 60.0 C110.6 62.8 110.8 66.1 110.1 68.8 C109.4 71.6 107.5 74.3 105.6 76.6 C103.8 78.9 101.1 80.6 99.0 82.5 C97.0 84.4 95.0 86.0 93.3 87.9 C91.5 89.8 90.1 91.9 88.3 93.8 C86.6 95.7 84.8 97.7 82.8 99.5 C80.7 101.2 78.5 102.7 76.1 104.1 C73.7 105.5 71.1 106.9 68.4 107.8 C65.8 108.8 62.8 109.7 60.0 109.8 C57.2 109.8 54.1 109.3 51.5 108.3 C48.8 107.3 46.4 105.4 44.0 103.8 C41.7 102.3 39.8 100.4 37.5 99.0 C35.2 97.6 32.7 96.7 30.3 95.4 C27.9 94.1 25.0 93.0 22.8 91.2 C20.7 89.4 18.7 87.0 17.5 84.5 C16.3 82.0 15.9 79.0 15.6 76.2 C15.2 73.4 15.5 70.6 15.4 67.9 C15.4 65.2 15.4 62.6 15.5 60.0 C15.6 57.4 15.6 54.8 15.9 52.2 C16.2 49.6 16.7 47.1 17.2 44.4 C17.7 41.8 18.3 39.1 19.0 36.4 C19.8 33.6 20.4 30.5 21.7 27.9 C23.1 25.3 24.8 22.5 27.0 20.7 C29.2 18.9 32.3 17.7 35.2 17.1 C38.1 16.4 41.4 16.8 44.3 16.8 C47.1 16.7 49.7 17.0 52.4 16.7 C55.0 16.5 57.4 15.7 60.0 15.3 C62.6 14.8 65.4 14.1 68.1 14.1 C70.8 14.1 73.6 14.6 76.2 15.4 C78.8 16.3 81.3 17.7 83.6 19.1 C86.0 20.5 88.3 22.1 90.3 23.9 C92.4 25.7 94.3 27.7 95.9 29.8 C97.5 32.0 98.7 34.5 99.9 37.0 C101.1 39.4 101.8 41.9 102.9 44.4 C104.0 46.8 105.4 49.2 106.5 51.8 C107.7 54.4 109.4 57.2 110.0 60.0 Z';
 
   var grid = document.getElementById('grid');
@@ -488,17 +511,34 @@ body::before{
   }
 
   /* ================= хранилище ================= */
-  function isOpened(id) {
+  function parseRecord(raw, id) {
+    if (!raw) return null;
     try {
-      var raw = window.localStorage.getItem(STORE_PREFIX + id);
-      if (!raw) raw = window.localStorage.getItem(STORE_LEGACY + id);
-      if (!raw) return false;
       var o = JSON.parse(raw);
-      return !!(o && o.opened === true && Number(o.id) === Number(id));
-    } catch (e) { return false; }
+      if (!o || o.opened !== true || Number(o.id) !== Number(id)) return null;
+      return o;
+    } catch (e) { return null; }
   }
-  function markOpened(id) {
-    try { window.localStorage.setItem(STORE_PREFIX + id, JSON.stringify({ id: id, opened: true, at: now() })); } catch (e) {}
+  function readRecord(id) {
+    try {
+      var rec = parseRecord(window.localStorage.getItem(STORE_PREFIX + id), id);
+      if (rec) return rec;
+      rec = parseRecord(window.localStorage.getItem(STORE_V3 + id), id);
+      if (rec) return rec;
+      rec = parseRecord(window.localStorage.getItem(STORE_V2 + id), id);
+      if (rec) return rec;
+    } catch (e) {}
+    return null;
+  }
+  function saveRecord(rec) {
+    try { window.localStorage.setItem(STORE_PREFIX + rec.id, JSON.stringify(rec)); } catch (e) {}
+  }
+  function recordOf(slot) {
+    var rec = readRecord(slot.id);
+    if (!rec) return null;
+    /* у слотов с серверной проверкой подарок приходит с сервера и хранится в записи */
+    if (slot.verify === 'server' && !(rec.gift && typeof rec.gift === 'object')) return null;
+    return rec;
   }
 
   /* ================= SHA-256 (чистый JS, без внешних библиотек) ================= */
@@ -568,9 +608,66 @@ body::before{
     return { ok: true };
   }
 
+  /* ================= серверная проверка слов (Cloudflare Worker) ================= */
+  function cleanGift(g) {
+    g = (g && typeof g === 'object') ? g : {};
+    var feats = [], i;
+    if (Array.isArray(g.features)) {
+      for (i = 0; i < g.features.length; i++) {
+        if (g.features[i] !== null && g.features[i] !== undefined) feats.push(String(g.features[i]));
+      }
+    }
+    return {
+      title: g.title == null ? '' : String(g.title),
+      subtitle: g.subtitle == null ? '' : String(g.subtitle),
+      features: feats,
+      url: g.url == null ? '' : String(g.url),
+      zipUrl: g.zipUrl == null ? '' : String(g.zipUrl),
+      iconHelp: !(g.iconHelp === false || g.iconHelp === 0 || g.iconHelp === 'false')
+    };
+  }
+  function formatOpensAt(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    try {
+      var parts = new Intl.DateTimeFormat('ru-RU', {
+        timeZone: 'Europe/Minsk', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hour12: false
+      }).formatToParts(d);
+      var o = {}, i;
+      for (i = 0; i < parts.length; i++) o[parts[i].type] = parts[i].value;
+      if (!o.day || !o.month || !o.hour) return '';
+      return o.day + ' ' + o.month + ' в ' + o.hour + ':' + (o.minute || '00') + ' МСК';
+    } catch (e) { return ''; }
+  }
+  function rewardOf(slot, rec) {
+    if (slot.reward) {
+      var rr = slot.reward;
+      return {
+        title: rr.title || 'Подарок', summary: rr.summary || '', features: rr.features || [],
+        url: rr.url || '', cta: rr.cta || 'Открыть подарок', note: rr.note || null,
+        iconHelp: rr.iconHelp !== false, downloadUrl: '', downloadStale: false, zipUrl: rr.zipUrl || ''
+      };
+    }
+    var g = (rec && rec.gift) ? rec.gift : {};
+    var stale = !!(rec && rec.downloadUrl && rec.downloadAt && (now() - rec.downloadAt) > DL_FRESH_MS);
+    return {
+      title: g.title || 'Подарок',
+      summary: g.subtitle || '',
+      features: Array.isArray(g.features) ? g.features : [],
+      url: g.url || '',
+      cta: 'Открыть подарок',
+      note: null,
+      iconHelp: g.iconHelp !== false,
+      downloadUrl: (rec && rec.downloadUrl && !stale) ? rec.downloadUrl : '',
+      downloadStale: stale,
+      zipUrl: g.zipUrl || ''
+    };
+  }
+
   /* ================= состояния слотов ================= */
   function stateOf(slot) {
-    if (slot.kind === 'gift') return isOpened(slot.id) ? 'open' : 'gift';
+    if (slot.kind === 'gift') return recordOf(slot) ? 'open' : 'gift';
     return 'soon';
   }
   function countOpened() {
@@ -930,7 +1027,7 @@ body::before{
     decorate(card);
     card.appendChild(baseTop(slot));
     card.appendChild(h('div', { 'class': 'slot-seal' }, sealNode('gift')));
-    card.appendChild(h('h2', { 'class': 'slot-title', text: slot.title || 'Первый подарок' }));
+    card.appendChild(h('h2', { 'class': 'slot-title', text: slot.title || 'Подарок' }));
 
     var input = h('input', {
       'class': 'code-input', id: 'code-' + slot.id, type: 'text', name: 'code',
@@ -941,60 +1038,156 @@ body::before{
     var err = h('p', { 'class': 'code-err', role: 'alert', hidden: true });
     var row = h('div', { 'class': 'code-row' }, input, btn);
     var form = h('form', { 'class': 'code-form', novalidate: true }, row, err);
-    var chip = h('button', { 'class': 'word-chip', type: 'button', text: slot.word || '' });
-    var hintInner = h('span', { 'class': 'hint' }, slot.hintBefore || 'Введи кодовое слово ', chip, slot.hintAfter || ', чтобы открыть подарок');
-    var hint = h('p', { 'class': 'slot-sub' }, hintInner);
+
+    var hint;
+    if (slot.verify === 'server') {
+      hint = h('p', { 'class': 'slot-sub' },
+        h('span', { 'class': 'hint', text: slot.hint || 'Введи кодовое слово из эфира, чтобы открыть подарок' }));
+    } else {
+      var chip = h('button', { 'class': 'word-chip', type: 'button', text: slot.word || '' });
+      chip.addEventListener('click', function () {
+        if (btn.disabled) return;
+        input.value = slot.word || 'Чебурашка';
+        try { btn.click(); } catch (e) { form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })); }
+      });
+      hint = h('p', { 'class': 'slot-sub' },
+        h('span', { 'class': 'hint' }, slot.hintBefore || 'Введи кодовое слово ', chip, slot.hintAfter || ', чтобы открыть подарок'));
+    }
     card.appendChild(hint);
     card.appendChild(h('div', { 'class': 'slot-action' }, form));
 
-    function fail(msg) {
-      err.textContent = msg;
-      err.hidden = false;
-      card.classList.remove('shake');
-      void card.offsetWidth;
-      card.classList.add('shake');
-      setTimeout(function () { card.classList.remove('shake'); }, 480);
+    function clearErr() {
+      err.hidden = true;
+      err.className = 'code-err';
+      err.textContent = '';
+      card.classList.remove('has-err');
     }
-
-    chip.addEventListener('click', function () {
-      if (btn.disabled) return;
-      input.value = slot.word || 'Чебурашка';
-      try { btn.click(); } catch (e) { form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })); }
-    });
+    function fail(msg, info, link) {
+      err.textContent = msg;
+      if (link && link.href) {
+        err.appendChild(document.createTextNode(' '));
+        err.appendChild(h('a', { href: link.href, target: '_blank', rel: 'noopener', text: link.text || link.href }));
+      }
+      err.className = 'code-err' + (info ? ' is-info' : '');
+      err.hidden = false;
+      card.classList.add('has-err');
+      card.classList.remove('shake');
+      if (!info) {
+        void card.offsetWidth;
+        card.classList.add('shake');
+        setTimeout(function () { card.classList.remove('shake'); }, 480);
+      }
+    }
 
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
       if (btn.disabled) return;
+      if (slot.verify === 'server') { submitServer(); return; }
       var res = wordMatches(slot, input.value);
       if (!res.ok) {
         fail(res.reason === 'empty' ? 'Сначала впиши кодовое слово.' : 'Слово не подошло — попробуй ещё раз.');
         return;
       }
-      err.hidden = true;
+      clearErr();
       input.disabled = true;
       btn.disabled = true;
-      markOpened(slot.id);
-      updateMeter();
-      if (!reducedMotion()) { try { chime(); } catch (e) {} }
-      card.classList.remove('shake');
-      card.classList.add('is-anticipating');
-      setTimeout(function () {
-        card.classList.remove('is-anticipating');
-        card.classList.add('is-cracking');
-        var seal = card.querySelector('.seal');
-        if (seal) seal.classList.add('cracking');
-        var rect = (seal || card).getBoundingClientRect();
-        fxBurst(rect.left + rect.width / 2, rect.top + rect.height / 2);
-      }, 300);
-      setTimeout(function () {
-        paintOpen(card, slot, true);
-        updateMeter();
-        openGiftModal(slot, true);
-      }, 1120);
+      var rec = { id: slot.id, opened: true, at: now() };
+      saveRecord(rec);
+      celebrate(card, slot, rec);
     });
+
+    function submitServer() {
+      var word = String(input.value == null ? '' : input.value).trim();
+      if (!word) { fail('Сначала впиши кодовое слово.'); return; }
+      clearErr();
+      input.disabled = true;
+      btn.disabled = true;
+      var label = btn.textContent;
+      btn.textContent = 'Проверяю…';
+      function restore() {
+        input.disabled = false;
+        btn.disabled = false;
+        btn.textContent = label;
+      }
+      fetch(API_BASE + '/unlock', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slot: slot.id, code: word })
+      }).then(function (res) {
+        return res.json().then(function (data) { return { res: res, data: data }; }, function () { return { res: res, data: null }; });
+      }).then(function (out) {
+        var data = (out && out.data) || {};
+        if (data.ok === true && data.gift) {
+          var gift = cleanGift(data.gift);
+          var dl = String(data.downloadUrl || data.gift.downloadUrl || '');
+          var rec = { id: slot.id, opened: true, at: now(), gift: gift };
+          if (dl) { rec.downloadUrl = dl; rec.downloadAt = now(); }
+          saveRecord(rec);
+          celebrate(card, slot, rec);
+          return;
+        }
+        restore();
+        handleServerFail(data, out && out.res);
+      }).catch(function () {
+        restore();
+        if (INLINE_SLOTS) {
+          fail('Слово проверяет сервер — открой Тайничок на сайте:', false, { href: 'https://pro.neyroautomation.com/taynik/', text: 'pro.neyroautomation.com/taynik' });
+        } else {
+          fail('Не получилось связаться с сервером — проверь интернет и попробуй ещё раз.');
+        }
+      });
+    }
+
+    function handleServerFail(data, res) {
+      var e = data && data.error;
+      if (e === 'empty_code') { fail('Сначала впиши кодовое слово.'); return; }
+      if (e === 'wrong_code') {
+        var msg = 'Слово не подошло — попробуй ещё раз.';
+        if (typeof data.attemptsLeft === 'number' && data.attemptsLeft > 0 && data.attemptsLeft <= 3) {
+          msg += ' Осталось попыток: ' + data.attemptsLeft + '.';
+        }
+        fail(msg);
+        return;
+      }
+      if (e === 'not_open_yet') {
+        var when = formatOpensAt(data.opensAt) || slot.when || '';
+        fail(when ? ('Конверт ещё запечатан: слово откроется ' + when + '.') : 'Конверт ещё запечатан — слово откроется позднее.', true);
+        return;
+      }
+      if (e === 'too_many_attempts') {
+        var hdr = 0;
+        try { hdr = parseInt(res && res.headers ? res.headers.get('Retry-After') : '', 10) || 0; } catch (e1) { hdr = 0; }
+        var sec = hdr || (typeof data.retryAfter === 'number' ? data.retryAfter : 0) || 300;
+        var min = Math.max(1, Math.ceil(sec / 60));
+        fail('Слишком много попыток. Попробуй снова через ' + min + ' ' + plural(min, 'минуту', 'минуты', 'минут') + '.');
+        return;
+      }
+      if (e === 'unknown_slot') { openSoonModal(slot); return; }
+      fail('Не получилось проверить слово — попробуй ещё раз чуть позже.');
+    }
   }
 
-  function paintOpen(card, slot, justOpened) {
+  function celebrate(card, slot, rec) {
+    updateMeter();
+    if (!reducedMotion()) { try { chime(); } catch (e) {} }
+    card.classList.remove('shake');
+    card.classList.add('is-anticipating');
+    setTimeout(function () {
+      card.classList.remove('is-anticipating');
+      card.classList.add('is-cracking');
+      var seal = card.querySelector('.seal');
+      if (seal) seal.classList.add('cracking');
+      var rect = (seal || card).getBoundingClientRect();
+      fxBurst(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    }, 300);
+    setTimeout(function () {
+      paintOpen(card, slot, rec, true);
+      updateMeter();
+      openGiftModal(slot, rec, true);
+    }, 1120);
+  }
+
+  function paintOpen(card, slot, rec, justOpened) {
     card.textContent = '';
     card.onclick = null;
     card.className = 'slot is-open' + (justOpened ? ' just-opened' : '');
@@ -1002,15 +1195,15 @@ body::before{
     decorate(card);
     card.appendChild(baseTop(slot));
     card.appendChild(h('div', { 'class': 'slot-seal' }, sealNode('open')));
-    var r = slot.reward || {};
+    var r = rewardOf(slot, rec);
     card.appendChild(h('h2', { 'class': 'slot-title', text: '✨ Открыто · ' + (r.title || 'Подарок') }));
     card.appendChild(h('p', { 'class': 'slot-sub', text: slot.openedSub || 'Подарок внутри — можно открыть снова' }));
     var btn = h('button', { 'class': 'btn btn-gold', type: 'button', text: 'Открыть подарок →' });
-    btn.addEventListener('click', function (ev) { ev.stopPropagation(); openGiftModal(slot, false); });
+    btn.addEventListener('click', function (ev) { ev.stopPropagation(); openGiftModal(slot, rec, false); });
     card.appendChild(h('div', { 'class': 'slot-action' }, btn));
     card.onclick = function (ev) {
       if (ev.target && ev.target.closest && ev.target.closest('button,a,input,summary,details')) return;
-      openGiftModal(slot, false);
+      openGiftModal(slot, rec, false);
     };
   }
 
@@ -1057,7 +1250,7 @@ body::before{
       var card = h('article', { 'class': 'slot', 'data-id': String(slot.id) });
       card.style.setProperty('--i', String(i));
       var st = stateOf(slot);
-      if (st === 'open') paintOpen(card, slot, false);
+      if (st === 'open') paintOpen(card, slot, recordOf(slot), false);
       else if (st === 'gift') paintGift(card, slot);
       else paintSoon(card, slot);
       grid.appendChild(card);
@@ -1080,8 +1273,17 @@ body::before{
     );
   }
 
-  function openGiftModal(slot, celebrate) {
-    var r = slot.reward || {};
+  function reenterWord(slot) {
+    var card = grid ? grid.querySelector('.slot[data-id="' + slot.id + '"]') : null;
+    closeModal();
+    if (!card) return;
+    paintGift(card, slot);
+    var inp = card.querySelector('.code-input');
+    if (inp && inp.focus) { try { inp.focus({ preventScroll: true }); } catch (e) { try { inp.focus(); } catch (e2) {} } }
+  }
+
+  function openGiftModal(slot, rec, celebrateNow) {
+    var r = rewardOf(slot, rec);
     modalCard.textContent = '';
     var closeBtn = h('button', { 'class': 'm-close', type: 'button', 'aria-label': 'Закрыть', text: '×' });
     closeBtn.addEventListener('click', closeModal);
@@ -1097,17 +1299,39 @@ body::before{
       r.features.forEach(function (f) { ul.appendChild(h('li', { text: f })); });
       modalCard.appendChild(ul);
     }
-    var cta = h('a', { 'class': 'm-cta', href: r.url, target: '_blank', rel: 'noopener' }, h('span', { text: r.cta || 'Открыть' }));
-    modalCard.appendChild(cta);
-    modalCard.appendChild(h('div', { 'class': 'm-url', text: prettyUrl(r.url) }));
-    modalCard.appendChild(installDetails());
+    var focusEl = null;
+    if (r.url) {
+      var cta = h('a', { 'class': 'm-cta', href: r.url, target: '_blank', rel: 'noopener' }, h('span', { text: r.cta || 'Открыть подарок' }));
+      modalCard.appendChild(cta);
+      modalCard.appendChild(h('div', { 'class': 'm-url', text: prettyUrl(r.url) }));
+      focusEl = cta;
+    }
+    if (r.downloadUrl) {
+      var dl = h('a', { 'class': 'm-dl', href: r.downloadUrl },
+        h('span', { 'class': 'm-dl-ico', 'aria-hidden': 'true', text: '↓' }),
+        h('span', { text: 'Скачать ZIP-пакет' }));
+      modalCard.appendChild(dl);
+      modalCard.appendChild(h('p', { 'class': 'm-dl-note', text: 'Личная ссылка на скачивание — действует 15 минут.' }));
+      if (!focusEl) focusEl = dl;
+    } else if (r.downloadStale) {
+      var staleBox = h('div', { 'class': 'm-dl-note m-dl-note-stale' },
+        h('span', { text: 'Ссылка на ZIP-пакет живёт 15 минут и уже истекла. ' }),
+        h('button', { 'class': 'm-linkbtn', type: 'button', text: 'Ввести кодовое слово снова', onclick: function () { reenterWord(slot); } })
+      );
+      modalCard.appendChild(staleBox);
+    }
+    if (r.zipUrl) {
+      modalCard.appendChild(h('p', { 'class': 'm-dl-note' }, 'ZIP-пакет: ',
+        h('a', { href: r.zipUrl, target: '_blank', rel: 'noopener', text: prettyUrl(r.zipUrl) })));
+    }
+    if (r.iconHelp) modalCard.appendChild(installDetails());
     if (r.note && r.note.url) {
       modalCard.appendChild(h('p', { 'class': 'm-note' },
         (r.note.text || '') + ' ',
         h('a', { href: r.note.url, target: '_blank', rel: 'noopener', text: r.note.linkText || r.note.url })
       ));
     }
-    showModal({ kind: 'gift', celebrate: !!celebrate, focusEl: cta });
+    showModal({ kind: 'gift', celebrate: !!celebrateNow, focusEl: focusEl || closeBtn });
   }
 
   function openSoonModal(slot) {
