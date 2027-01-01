@@ -1996,11 +1996,20 @@ async function orChat(messages, opts) {
   }
   return String(txt).replace(/\*\*/g, '').replace(/^#+\s*/gm, '').trim();
 }
+/* некоторые бесплатные модели сначала повторяют поля запроса («Заголовок: …», «Источник: …») — отрезаем этот мусор */
+function cleanSummaryText(raw) {
+  let s = String(raw || '').replace(/\r/g, '').trim();
+  const m = s.match(/(?:^|\n|\s)(Суть|Кратко|Итог)\s*:/);
+  if (m && m.index > 0) s = s.slice(m.index).trim();
+  const lines = s.split('\n').map(x => x.trim()).filter(Boolean);
+  while (lines.length && /^(заголовок|источник|описание|ссылка)\s*:/i.test(lines[0])) lines.shift();
+  return lines.join('\n').trim();
+}
 async function summarizeCard(card) {
-  const text = await orChat([
+  const text = cleanSummaryText(await orChat([
     { role: 'system', content: 'Ты — внимательный редактор «Моего мини-радара». Отвечай только по-русски, кратко и по делу, без воды и без markdown.' },
-    { role: 'user', content: 'Заголовок: ' + card.title + '\nИсточник: ' + ((SRC[card.src] || {}).label || card.src) + '\nОписание: ' + (card.desc || 'нет') + '\nСсылка: ' + (card.url || '') + '\n\nНапиши ровно две строки:\nСуть: одно-два предложения, что это такое.\nЗачем это мне: одна конкретная мысль, как это применить тому, кто автоматизирует работу с ИИ (вайбкодер, автоматизатор).\nВсего не больше 45 слов.' }
-  ], { maxTokens: 400 });
+    { role: 'user', content: 'Заголовок: ' + card.title + '\nИсточник: ' + ((SRC[card.src] || {}).label || card.src) + '\nОписание: ' + (card.desc || 'нет') + '\nСсылка: ' + (card.url || '') + '\n\nНапиши ровно две строки, не повторяя заголовок, источник, описание и ссылку:\nСуть: одно-два предложения, что это такое.\nЗачем это мне: одна конкретная мысль, как это применить тому, кто автоматизирует работу с ИИ (вайбкодер, автоматизатор).\nВсего не больше 45 слов.' }
+  ], { maxTokens: 400 }));
   S.summaries[card.id] = { t: text.slice(0, 700), at: new Date().toISOString(), model: modelOf() };
   jset(K.summaries, S.summaries);
   return S.summaries[card.id];
@@ -2047,10 +2056,10 @@ async function loadReadme(card) {
 }
 async function summarizeReadme(card) {
   const rd = S.readmes[card.id]; if (!rd || !rd.text) throw new Error('README ещё не загружен');
-  const text = await orChat([
+  const text = cleanSummaryText(await orChat([
     { role: 'system', content: 'Ты — внимательный редактор. Отвечай только по-русски, кратко, без воды и без markdown.' },
     { role: 'user', content: 'Это начало README репозитория ' + (card.repo || card.title) + ' (' + (card.url || '') + '):\n\n' + rd.text + '\n\nПереведи по-русски в двух коротких предложениях: что это за проект и чем он полезен. Не больше 35 слов.' }
-  ], { maxTokens: 400 });
+  ], { maxTokens: 400 }));
   S.summaries[card.id + '#readme'] = { t: text.slice(0, 600), at: new Date().toISOString(), model: modelOf() };
   jset(K.summaries, S.summaries);
   return S.summaries[card.id + '#readme'];
