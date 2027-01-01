@@ -3254,6 +3254,11 @@ async function orJsonChat(system, user, opts, kind) {
 function asOwnerRepo(v) { return isStr(v) && /^[\w.-]+\/[\w.-]+$/.test(v.trim()) ? v.trim() : ''; }
 
 /* ---------- OpenRouter-обёртки для ИИ-поиска ---------- */
+/* Модель любит дописывать слово «github» в запросы («github topic:tts text-to-speech» — живой случай на nemotron free):
+   в поиске GitHub это лишний ключевой фильтр, который тянет мусорные репо с «github» в названии. Убираем отдельное слово. */
+function stripGithubWord(q) {
+  return String(q || '').replace(/(^|\s)github(?=\s|$)/gi, ' ').replace(/\s+/g, ' ').trim();
+}
 function validGhQueryOut(s) {
   const line = String(s || '').split('\n').map(x => x.trim()).filter(Boolean)[0] || '';
   const out = line.replace(/^(query|запрос)\s*:\s*/i, '').replace(/^["'`«»]+|["'`«»]+$/g, '').trim();
@@ -3261,7 +3266,8 @@ function validGhQueryOut(s) {
   if (/[А-Яа-яЁё]/.test(out)) return '';
   if (/\*\*|thinking|analy[sz]e|here's/i.test(out)) return '';
   if (!/[a-zA-Z]/.test(out)) return '';
-  return out;
+  const clean = stripGithubWord(out);
+  return clean && /[a-zA-Z]/.test(clean) ? clean : '';
 }
 /* Возвращает английский GitHub-запрос или '' — если модель не смогла (тогда ищем исходной фразой). */
 async function translateToGithubQuery(query) {
@@ -3308,7 +3314,7 @@ async function taskSearchQueries(task) {
     'Пример: задача «распознать речь офлайн на русском» → ["speech recognition","offline speech to text","vosk","whisper"]';
   const arr = await orJsonChat(sys, task, { maxTokens: 400, temperature: 0.2 }, 'array');
   if (!Array.isArray(arr)) return [];
-  return arr.filter(s => isStr(s) && s.trim().length > 0).map(s => s.trim().slice(0, 80)).slice(0, 4);
+  return arr.filter(s => isStr(s) && s.trim().length > 0).map(s => stripGithubWord(s.trim().slice(0, 80))).filter(s => s.length > 0).slice(0, 4);
 }
 
 async function rankReposForTask(task, candidates, count) {
@@ -3342,7 +3348,7 @@ async function findOssAlternatives(saas) {
   const o = await orJsonChat(sys, saas, { maxTokens: 400, temperature: 0.2 }, 'object');
   if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
   const what = typeof o.what === 'string' ? o.what.trim().slice(0, 200) : '';
-  const queries = Array.isArray(o.queries) ? o.queries.filter(q => isStr(q) && q.trim()).map(q => q.trim().slice(0, 80)).slice(0, 4) : [];
+  const queries = Array.isArray(o.queries) ? o.queries.filter(q => isStr(q) && q.trim()).map(q => stripGithubWord(q.trim().slice(0, 80))).filter(q => q.length > 0).slice(0, 4) : [];
   if (!queries.length) return null;
   return { what: what, queries: queries };
 }
@@ -3355,7 +3361,7 @@ async function ideaSearchQueries(idea) {
     'идея «self-hosted менеджер паролей» → ["password manager","self-hosted password manager"]';
   const arr = await orJsonChat(sys, idea, { maxTokens: 400, temperature: 0.2 }, 'array');
   if (!Array.isArray(arr)) return [];
-  return arr.filter(s => isStr(s) && s.trim().length > 0).map(s => s.trim().slice(0, 80)).slice(0, 4);
+  return arr.filter(s => isStr(s) && s.trim().length > 0).map(s => stripGithubWord(s.trim().slice(0, 80))).filter(s => s.length > 0).slice(0, 4);
 }
 
 async function assessIdeaCompetition(idea, candidates) {
