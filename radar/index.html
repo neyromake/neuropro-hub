@@ -487,7 +487,26 @@
   .model-row .sel{flex:1 1 200px;min-width:0}
   .sub-label{display:block;font-size:12px;font-weight:700;color:var(--quiet);margin:12px 0 4px}
   .sub-label-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 4px}
-  .sub-label-row .sub-label{margin:0}
+  .sub-label-row .sub-label{margin:0;min-width:0}
+  .sub-label-row .link-btn{white-space:nowrap;flex:none}
+  /* выбор модели OpenRouter: выбранная строка, поиск, сортировка, счётчик */
+  .model-picked{margin-top:6px;font-size:12.5px;line-height:1.45;color:var(--text);overflow-wrap:anywhere}
+  .model-picked b{font-weight:700}
+  .model-picked .mp-hide{color:var(--warn);font-weight:600}
+  .model-tools{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+  .mseg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:4px;border-radius:12px;background:var(--fill)}
+  .mseg-btn{display:flex;align-items:center;justify-content:center;min-height:36px;padding:4px 5px;border-radius:9px;font-size:11.5px;font-weight:700;color:var(--quiet);line-height:1.15;white-space:nowrap}
+  .mseg-btn:hover{color:var(--text)}
+  .mseg-btn[aria-pressed="true"]{background:var(--card);color:var(--text);box-shadow:0 1px 2px rgba(20,16,8,.12)}
+  .mfree{margin-top:0}
+  .model-count{margin-top:5px;font-size:11.5px;line-height:1.4;color:var(--quiet)}
+  /* подсказки под шапкой (русская тема без перевода, автоперевод и т.п.) */
+  .notice{margin:0 0 12px;padding:10px 12px;border-radius:14px;background:var(--warn-soft);border:1px solid rgba(154,91,0,.22);color:var(--text);font-size:12.5px;line-height:1.5;display:flex;flex-direction:column;gap:4px}
+  .notice[hidden]{display:none}
+  .notice .note-item{overflow-wrap:anywhere}
+  .notice .note-cyr{color:var(--text)}
+  .notice .note-cyr .link-btn{display:inline-block;margin-left:2px}
+  :root[data-theme="dark"] .notice{background:rgba(154,91,0,.16);border-color:rgba(210,150,60,.28)}
   .tg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:9px}
   .tg-grid .btn{min-width:0;white-space:normal;text-align:center;padding:8px 10px;line-height:1.25}
   @media (max-width:380px){ .tg-grid{grid-template-columns:1fr} }
@@ -639,6 +658,8 @@
       <button class="tool" type="button" id="digestBtn" aria-label="Копировать дайджест"><span class="t-ico">📋</span><span>Дайджест</span></button>
     </div>
   </section>
+
+  <div class="notice" id="notice" role="status" hidden></div>
 
   <section class="controls" aria-label="Фильтры и поиск">
     <nav class="chips" id="chips" aria-label="Фильтр по источникам"></nav>
@@ -894,12 +915,23 @@
       <div class="field">
         <label class="label" for="key-openrouter"><span>OpenRouter API Key</span><span class="st off" id="st-openrouter">не задано</span></label>
         <span class="pw"><input class="input" id="key-openrouter" type="password" placeholder="sk-or-v1-…" autocomplete="off" autocapitalize="off" spellcheck="false" data-key="openrouter"><button type="button" class="eye" data-eye="key-openrouter" aria-label="Показать или скрыть ключ">👁</button></span>
-        <div class="sub-label-row"><span class="sub-label" id="modelLabel">Модель для выжимок</span><button type="button" class="link-btn" id="loadModelsBtn">Загрузить модели</button></div>
+        <div class="sub-label-row"><span class="sub-label" id="modelLabel">Модель для выжимок и ИИ-режимов</span><button type="button" class="link-btn" id="loadModelsBtn">Загрузить модели</button></div>
+        <div class="model-picked" id="modelPicked" aria-live="polite"></div>
+        <div class="model-tools">
+          <input class="input" id="modelSearch" type="search" placeholder="Поиск модели: flash, free, gpt, deepseek…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Поиск модели OpenRouter">
+          <div class="mseg" role="group" aria-label="Сортировка моделей">
+            <button type="button" class="mseg-btn" data-msort="price-asc" aria-pressed="true">Цена ↑ (FREE сверху)</button>
+            <button type="button" class="mseg-btn" data-msort="price-desc" aria-pressed="false">Цена ↓</button>
+            <button type="button" class="mseg-btn" data-msort="name" aria-pressed="false">Имя A–Z</button>
+          </div>
+          <label class="check mfree"><input type="checkbox" id="modelFreeOnly"><span class="check-box"></span><span>Только бесплатные</span></label>
+        </div>
         <div class="model-row">
           <select class="sel" id="modelSel" aria-label="Модель OpenRouter"></select>
         </div>
+        <div class="model-count" id="modelCount"></div>
         <input class="input" id="modelCustom" placeholder="id модели, например qwen/qwen4-35b-a3b" autocomplete="off" spellcheck="false" aria-label="Своя модель OpenRouter" hidden style="margin-top:7px">
-        <p class="hint">«✨ Выжимка» на карточке переведёт суть и напишет «Зачем это мне». «✨ Перевести топ-5» обработает пять верхних карточек разом. Модели с пометкой <code>:free</code> бесплатны. Ключ: <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer">openrouter.ai/keys</a>.</p>
+        <p class="hint">«Загрузить модели» принесёт <b>весь</b> список текстовых моделей OpenRouter (500+) с ценой за 1M токенов: <code>FREE</code> или <code>$0.15/$0.60 за 1M</code> (вход/выход). Ищите по названию, сортируйте по цене или имени, отмечайте «Только бесплатные». Выбранная модель сохраняется в этом браузере. «✨ Выжимка» на карточке переведёт суть и напишет «Зачем это мне». Ключ: <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer">openrouter.ai/keys</a>.</p>
         <div class="model-row">
           <button type="button" class="btn btn-soft" id="top5Btn">✨ Перевести топ-5</button>
           <span class="st" id="stTop5"></span>
@@ -1033,7 +1065,7 @@
       <li>В «🔑 Ключи» вставьте его в <b>OpenRouter API Key</b>. Модель по умолчанию — бесплатная <code>nvidia/nemotron-3.5-lightning:free</code> (с пометкой <code>:free</code>).</li>
       <li>На карточках появится <b>«✨ Выжимка»</b>: модель переведёт суть и напишет «Зачем это мне». Кнопка <b>«✨ Перевести топ-5»</b> обработает пять верхних карточек разом.</li>
     </ol>
-    <p>Модели с суффиксом <code>:free</code> стоят $0. Список моделей можно обновить кнопкой «Загрузить модели». Выжимка и перевод README делают ровно один запрос на нажатие.</p>
+    <p>Модели с пометкой <code>:free</code> стоят $0. Кнопка «Загрузить модели» приносит полный список текстовых моделей OpenRouter с ценами за 1M токенов; рядом — поиск по названию, сортировка «Цена ↑ / Цена ↓ / Имя A–Z» и галочка «Только бесплатные». Выжимка и перевод README делают ровно один запрос на нажатие.</p>
 
     <h3>4. Уровень 2 · Про-подключения</h3>
     <h4>ScrapeCreators — виралки Instagram и TikTok</h4>
@@ -1178,7 +1210,8 @@ const SRC_LEVEL = {
 const K = {
   topics: 'mmr_topics', repos: 'mmr_repos', orgs: 'mmr_orgs', sources: 'mmr_sources', channels: 'mmr_channels',
   ghf: 'mmr_ghf', keys: 'mmr_keys', saved: 'mmr_saved', hidden: 'mmr_hidden', summaries: 'mmr_summaries',
-  readmes: 'mmr_readmes', cards: 'mmr_cards', meta: 'mmr_meta', theme: 'mmr_theme', langs: 'mmr_langs'
+  readmes: 'mmr_readmes', cards: 'mmr_cards', meta: 'mmr_meta', theme: 'mmr_theme', langs: 'mmr_langs',
+  models: 'mmr_models', topictr: 'mmr_topictr'
 };
 
 const DEF_TOPICS = ['ai agents', 'open source llm', 'automation', 'vibe coding', 'voice ai'];
@@ -1188,7 +1221,7 @@ const DEF_SOURCES = { github: true, hn: true, hf: true, youtube: false, x: false
 const DEF_GHF = { lang: '', period: 'all', stars: 0, trending: false, sort: 'stars', noArch: false, gems: false, smart: true };
 const DEF_KEYS = { github: '', openrouter: '', model: 'nvidia/nemotron-3.5-lightning:free', youtube: '', scrapecreators: '', xai: '', xaiModel: '', tgToken: '', tgChat: '', proxy: '' };
 const LEGACY_DEFAULT_MODEL = 'z-ai/glm-5.3:free';
-const DEF_META = { lastRun: null, sources: null, lastError: null, skipped: [] };
+const DEF_META = { lastRun: null, sources: null, lastError: null, skipped: [], notes: [] };
 
 /* ---------- стартовый набор проверенных карточек (собрано 1 января 2027, только открытые API без ключей) ---------- */
 const SEED = [
@@ -1233,7 +1266,8 @@ const S = {
   topics: DEF_TOPICS.slice(), repos: DEF_REPOS.slice(), orgs: DEF_ORGS.slice(), channels: [],
   sources: Object.assign({}, DEF_SOURCES), ghf: Object.assign({}, DEF_GHF), keys: Object.assign({}, DEF_KEYS),
   saved: {}, hidden: [], summaries: {}, readmes: {}, cards: [], meta: Object.assign({}, DEF_META),
-  langs: {}, theme: 'auto', filter: 'all', query: '', busy: false
+  langs: {}, theme: 'auto', filter: 'all', query: '', busy: false,
+  models: [], modelsAt: 0, topicTr: {}
 };
 let lastRate = null;      /* лимиты GitHub, только в памяти текущей сессии */
 let pendingAnim = true;   /* проиграть анимацию появления карточек при следующей отрисовке */
@@ -1271,6 +1305,23 @@ function loadState() {
     S.langs[repo] = { data: data, at: Number(v.at) || 0 };
   }
   S.keys = Object.assign({}, DEF_KEYS, pickKeyStrings(jget(K.keys, null)));
+  /* автоперевод русских тем (тема → английский запрос), кэш между сборами */
+  S.topicTr = {};
+  const tt = asObj(jget(K.topictr, null));
+  for (const [k, v] of Object.entries(tt)) { if (isStr(k) && isStr(v) && k.length <= 60 && v.length <= 100) S.topicTr[k] = v; }
+  /* кэш полного списка моделей OpenRouter (id, имя, цены за 1M токенов, контекст) */
+  S.models = []; S.modelsAt = 0;
+  const mc = jget(K.models, null);
+  if (mc && typeof mc === 'object' && Array.isArray(mc.list)) {
+    const arr = [];
+    for (const m of mc.list) {
+      if (!m || !isStr(m.id) || !m.id || m.id.length > 120) continue;
+      const p = m.p == null ? null : Number(m.p); const c = m.c == null ? null : Number(m.c);
+      arr.push({ id: m.id, name: isStr(m.name) ? m.name.slice(0, 110) : m.id, p: (p != null && isFinite(p) && p >= 0) ? p : null, c: (c != null && isFinite(c) && c >= 0) ? c : null, ctx: Number(m.ctx) > 0 ? Number(m.ctx) : 0 });
+      if (arr.length >= 2000) break;
+    }
+    if (arr.length) { S.models = arr; S.modelsAt = Number(mc.at) || 0; }
+  }
   /* старый дефолт GLM 5.3 отдавал 429/пустой ответ — тихо переводим сохранённый дефолт на новую модель */
   if (S.keys.model === LEGACY_DEFAULT_MODEL) { S.keys.model = DEF_KEYS.model; jset(K.keys, S.keys); }
   S.saved = {};
@@ -1520,6 +1571,21 @@ function renderBar() {
     else { s = 'Проверено ' + SEED_DATE_TEXT + ' · нажмите «Собрать сейчас» — подтянется свежее'; cls = 'dot cache'; }
   }
   dot.className = cls; title.textContent = t; sub.textContent = s;
+  renderNotice();
+}
+
+/* Подсказки под шапкой: например, «тема по-русски пропущена — добавьте ключ OpenRouter для автоперевода». */
+function renderNotice() {
+  const el = $('#notice'); if (!el) return;
+  const notes = (S.meta && Array.isArray(S.meta.notes)) ? S.meta.notes : [];
+  if (!notes.length) { el.hidden = true; el.innerHTML = ''; return; }
+  el.hidden = false;
+  el.innerHTML = notes.map(n => {
+    const k = n && n.k; const t = isStr(n) ? n : ((n && n.t) || '');
+    const ico = k === 'cyr' ? '⚠️' : (k === 'tr' ? '🔁' : 'ℹ️');
+    const add = (k === 'cyr') ? ' <button class="link-btn" type="button" data-sheet="keys">🔑 Добавить ключ OpenRouter</button>' : '';
+    return `<div class="note-item note-${esc(k || 'info')}">${ico} ${esc(t)}${add}</div>`;
+  }).join('');
 }
 
 function render() { renderChips(); renderFeed(); renderBar(); }
@@ -1766,7 +1832,7 @@ function releaseCard(rel, repoData, lic) {
     repo: full, lic: lic || '', body: body.slice(0, 1500)
   };
 }
-function hfCard(m) {
+function hfCard(m, topic) {
   const tags = (m.tags || []).filter(t => isStr(t) && !t.includes(':') && !/^[a-z]{2}$/.test(t)).slice(0, 3);
   let desc = 'Открытая модель на Hugging Face';
   if (m.pipeline_tag) desc += ' · ' + m.pipeline_tag;
@@ -1774,13 +1840,30 @@ function hfCard(m) {
   if (m.downloads != null) desc += ' · скачиваний: ' + fmtNum(m.downloads);
   return {
     id: 'hf:' + m.id, src: 'hf', kind: 'model', title: m.id, desc: desc, url: 'https://huggingface.co/' + m.id,
-    date: m.lastModified || m.createdAt || null, metric: m.likes != null ? m.likes : null, unit: '♥'
+    date: m.lastModified || m.createdAt || null, metric: m.likes != null ? m.likes : null, unit: '♥', topic: topic || undefined
   };
+}
+
+/* ---------- темы и перевод ---------- */
+/* Русская тема → английский запрос: берём готовый перевод из S.topicTr (кэш),
+   иначе сообщаем наверх, что тема пропущена (k:'cyr')/переведена (k:'tr'). */
+function ghTopicQuery(t, notes) {
+  if (!CYR_RE.test(t)) return t;
+  const tr = S.topicTr[t];
+  if (tr) { if (notes) notes.push({ k: 'tr', topic: t, q: tr }); return tr; }
+  if (notes) notes.push({ k: 'cyr', topic: t });
+  return null;
+}
+function stripGhQualifiers(s) { return String(s || '').split(/\s+/).filter(w => w && !/^[a-z-]+:/i.test(w)).join(' ').trim(); }
+async function translateTopic(t) {
+  const raw = await translateToGithubQuery(String(t || ''));
+  const clean = stripGhQualifiers(raw);
+  return (clean && !CYR_RE.test(clean)) ? clean.slice(0, 80) : '';
 }
 
 /* ---------- Уровень 0: GitHub ---------- */
 async function collectGithub() {
-  const out = []; const errors = [];
+  const out = []; const errors = []; const notes = [];
   const f = S.ghf;
   const topics = S.topics.slice(0, 5);
   const repos = S.repos.slice(0, 8);
@@ -1789,7 +1872,9 @@ async function collectGithub() {
   /* 1) поиск по темам (с умными фильтрами и режимом «Взлетают») */
   for (const t of topics) {
     try {
-      const q = buildGhQuery(t, f, f.trending);
+      const q0 = ghTopicQuery(t, notes);
+      if (q0 == null) continue;
+      const q = buildGhQuery(q0, f, f.trending);
       if (!q) continue;
       const url = 'https://api.github.com/search/repositories?q=' + encodeURIComponent(q) + '&sort=stars&order=desc&per_page=5';
       const r = await ghFetch(url, 'search');
@@ -1842,73 +1927,136 @@ async function collectGithub() {
 
   const cards = dedupe(out);
   if (!cards.length && errors.length) throw new Error(errors[0]);
-  return { cards: cards, errors: errors };
+  return { cards: cards, errors: errors, notes: notes };
 }
 
 /* ---------- Уровень 0: Hacker News ---------- */
+/* Значимые слова темы (короткие «ai», «of» не требуем) и проверка заголовка на них */
+function hnTokens(s) {
+  return String(s || '').toLowerCase().split(/[^0-9a-zа-яё]+/i).filter(w => w.length >= 3);
+}
+function hnTitleRelevant(title, toks) {
+  const t = String(title || '').toLowerCase();
+  if (!toks.length) return true;
+  return toks.every(x => t.includes(x));
+}
+async function hnFetch(endpoint, params) {
+  const r = await apiFetch('https://hn.algolia.com/api/v1/' + endpoint + '?' + new URLSearchParams(params).toString(), {}, { timeout: 15000 });
+  if (!r.ok) throw new Error('Hacker News ответил ' + r.status);
+  const d = await r.json().catch(() => null);
+  return (d && Array.isArray(d.hits)) ? d.hits : [];
+}
 async function collectHN() {
-  const out = []; const errors = []; const seen = new Set();
+  const out = []; const errors = []; const notes = [];
+  const seen = new Set();
   const topics = S.topics.slice(0, 5);
   if (!topics.length) throw new Error('не задано ни одной темы');
+  const nowSec = Math.floor(Date.now() / 1000);
   await Promise.all(topics.map(async t => {
+    const q0 = ghTopicQuery(t, notes);
+    if (q0 == null) return;
+    const toks = hnTokens(q0);
+    const phrase = '"' + String(q0).replace(/"/g, ' ').replace(/\s+/g, ' ').trim() + '"';
+    const local = []; const got = new Set();
+    const take = (hits, cap) => {
+      let n = 0;
+      for (const h of (hits || [])) {
+        const oid = String((h && h.objectID) || ''); if (!oid || got.has(oid)) continue;
+        if (!h.title || !hnTitleRelevant(h.title, toks)) continue;
+        got.add(oid); local.push(h); n++; if (n >= cap) break;
+      }
+    };
     try {
-      const r = await apiFetch('https://hn.algolia.com/api/v1/search_by_date?query=' + encodeURIComponent(t) + '&tags=story&hitsPerPage=6', {}, { timeout: 15000 });
-      if (!r.ok) throw new Error('Hacker News ответил ' + r.status);
-      const d = await r.json();
-      for (const h of (d.hits || [])) {
-        if (!h || !h.title || !h.objectID) continue;
-        if (seen.has(String(h.objectID))) continue;
-        seen.add(String(h.objectID));
-        const nc = Number(h.num_comments) || 0;
-        out.push({
-          id: 'hn:' + h.objectID, src: 'hn', kind: 'story', title: String(h.title).slice(0, 220),
-          desc: 'Обсуждение на Hacker News' + (nc ? ' · ' + nc + ' ' + plural(nc, 'комментарий', 'комментария', 'комментариев') : ' · только появилось'),
-          url: h.url || ('https://news.ycombinator.com/item?id=' + h.objectID), date: h.created_at || null,
-          metric: h.points == null ? null : Number(h.points), unit: '▲', topic: t
-        });
+      /* 1) точная фраза в заголовке за 21 день, по дате — свежие и точно по теме */
+      const h1 = await hnFetch('search_by_date', { query: phrase, tags: 'story', hitsPerPage: '10', restrictSearchableAttributes: 'title', numericFilters: 'created_at_i>' + (nowSec - 21 * 86400) });
+      take(h1.slice().sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || ''))), 6);
+      /* 2) мало — релевантность за 60 дней, только заголовки с теми же значимыми словами */
+      if (local.length < 3) {
+        const h2 = await hnFetch('search', { query: q0, tags: 'story', hitsPerPage: '12', restrictSearchableAttributes: 'title', numericFilters: 'created_at_i>' + (nowSec - 60 * 86400) });
+        take(h2, 6 - local.length);
+      }
+      /* 3) всё ещё мало — точная фраза за год по релевантности */
+      if (local.length < 3) {
+        const h3 = await hnFetch('search', { query: phrase, tags: 'story', hitsPerPage: '10', restrictSearchableAttributes: 'title', numericFilters: 'created_at_i>' + (nowSec - 365 * 86400) });
+        take(h3, 6 - local.length);
       }
     } catch (e) { errors.push('HN «' + t + '»: ' + errText(e)); }
+    local.sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
+    for (const h of local) {
+      const oid = String(h.objectID);
+      if (seen.has(oid)) continue;
+      seen.add(oid);
+      const nc = Number(h.num_comments) || 0;
+      out.push({
+        id: 'hn:' + oid, src: 'hn', kind: 'story', title: String(h.title).slice(0, 220),
+        desc: 'Обсуждение на Hacker News' + (nc ? ' · ' + nc + ' ' + plural(nc, 'комментарий', 'комментария', 'комментариев') : ' · только появилось'),
+        url: h.url || ('https://news.ycombinator.com/item?id=' + oid), date: h.created_at || null,
+        metric: h.points == null ? null : Number(h.points), unit: '▲', topic: t
+      });
+    }
   }));
-  const cards = dedupe(out).slice(0, 24);
+  const cards = dedupe(out).sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))).slice(0, 24);
   if (!cards.length && errors.length) throw new Error(errors[0]);
-  return { cards: cards, errors: errors };
+  return { cards: cards, errors: errors, notes: notes };
 }
 
 /* ---------- Уровень 0: Hugging Face ---------- */
 async function collectHF() {
-  const out = []; const seen = new Set();
-  const [freshRes, popRes] = await Promise.all([
-    apiFetch('https://huggingface.co/api/models?sort=lastModified&direction=-1&limit=30', {}, { timeout: 15000 }),
-    apiFetch('https://huggingface.co/api/models?sort=likes&direction=-1&limit=6', {}, { timeout: 15000 })
-  ]);
-  if (!freshRes.ok) throw new Error('Hugging Face ответил ' + freshRes.status);
-  let fresh = []; try { fresh = await freshRes.json(); } catch (e) {}
-  const freshList = (Array.isArray(fresh) ? fresh : []).filter(m => m && m.id && (Number(m.likes) || 0) >= 8).slice(0, 10);
-  for (const m of freshList) { if (seen.has(m.id)) continue; seen.add(m.id); out.push(hfCard(m)); }
-  if (popRes.ok) {
-    let pop = []; try { pop = await popRes.json(); } catch (e) {}
-    pop = (Array.isArray(pop) ? pop : []).slice(0, 6);
-    await Promise.all(pop.map(async m => {
-      if (!m || !m.id || seen.has(m.id)) return;
+  const topics = S.topics.slice(0, 5);
+  const out = []; const seen = new Set(); const errors = []; const notes = [];
+  const pushM = (m, topic) => { if (!m || !m.id || seen.has(m.id)) return; seen.add(m.id); out.push(hfCard(m, topic)); };
+  if (topics.length) {
+    for (const t of topics) {
+      const q0 = ghTopicQuery(t, notes);
+      if (q0 == null) continue;
       try {
-        if (!m.lastModified) {
-          const d = await apiFetch('https://huggingface.co/api/models/' + m.id, {}, { timeout: 12000 });
-          if (d.ok) { const dd = await d.json(); m.lastModified = dd.lastModified || dd.createdAt || null; if (dd.downloads != null) m.downloads = dd.downloads; }
-        }
-        seen.add(m.id); out.push(hfCard(m));
-      } catch (e) {}
-    }));
+        const u = (sort, limit) => 'https://huggingface.co/api/models?search=' + encodeURIComponent(q0) + '&sort=' + sort + '&direction=-1&limit=' + limit + '&full=true';
+        const [likesRes, freshRes] = await Promise.all([apiFetch(u('likes', '10'), {}, { timeout: 15000 }), apiFetch(u('lastModified', '14'), {}, { timeout: 15000 })]);
+        let liked = [], fresh = [];
+        if (likesRes.ok) { try { liked = await likesRes.json(); } catch (e) {} }
+        if (freshRes.ok) { try { fresh = await freshRes.json(); } catch (e) {} }
+        if (!likesRes.ok && !freshRes.ok) throw new Error('Hugging Face ответил ' + (likesRes.status || freshRes.status));
+        liked = (Array.isArray(liked) ? liked : []).filter(m => m && m.id && (Number(m.likes) || 0) >= 2).sort((a, b) => (Number(b.likes) || 0) - (Number(a.likes) || 0)).slice(0, 3);
+        fresh = (Array.isArray(fresh) ? fresh : []).filter(m => m && m.id && ((Number(m.likes) || 0) >= 1 || (Number(m.downloads) || 0) >= 20)).slice(0, 3);
+        for (const m of liked) pushM(m, t);
+        for (const m of fresh) pushM(m, t);
+      } catch (e) { errors.push('HF «' + t + '»: ' + errText(e)); }
+    }
+  } else {
+    /* тем нет — свежие и популярные модели (как раньше) */
+    const [freshRes, popRes] = await Promise.all([
+      apiFetch('https://huggingface.co/api/models?sort=lastModified&direction=-1&limit=30', {}, { timeout: 15000 }),
+      apiFetch('https://huggingface.co/api/models?sort=likes&direction=-1&limit=6', {}, { timeout: 15000 })
+    ]);
+    if (!freshRes.ok) throw new Error('Hugging Face ответил ' + freshRes.status);
+    let fresh = []; try { fresh = await freshRes.json(); } catch (e) {}
+    const freshList = (Array.isArray(fresh) ? fresh : []).filter(m => m && m.id && (Number(m.likes) || 0) >= 8).slice(0, 10);
+    for (const m of freshList) pushM(m, null);
+    if (popRes.ok) {
+      let pop = []; try { pop = await popRes.json(); } catch (e) {}
+      pop = (Array.isArray(pop) ? pop : []).slice(0, 6);
+      await Promise.all(pop.map(async m => {
+        if (!m || !m.id || seen.has(m.id)) return;
+        try {
+          if (!m.lastModified) {
+            const d = await apiFetch('https://huggingface.co/api/models/' + m.id, {}, { timeout: 12000 });
+            if (d.ok) { const dd = await d.json(); m.lastModified = dd.lastModified || dd.createdAt || null; if (dd.downloads != null) m.downloads = dd.downloads; }
+          }
+          pushM(m, null);
+        } catch (e) {}
+      }));
+    }
   }
   const cards = dedupe(out);
-  if (!cards.length) throw new Error('Hugging Face не вернул моделей');
-  return { cards: cards, errors: [] };
+  if (!cards.length && errors.length) throw new Error(errors[0]);
+  return { cards: cards, errors: errors, notes: notes };
 }
 
 /* ---------- Уровень 1: YouTube Data API v3 ---------- */
 async function collectYouTube() {
   const key = keyOf('youtube'); if (!key) throw new Error('нет ключа YouTube');
   const base = 'https://www.googleapis.com/youtube/v3/';
-  const out = []; const errors = [];
+  const out = []; const errors = []; const notes = [];
   const vids = new Map();
   const api = async (path, params) => {
     const qs = new URLSearchParams(Object.assign({}, params, { key: key }));
@@ -1946,8 +2094,18 @@ async function collectYouTube() {
   const publishedAfter = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
   for (const t of S.topics.slice(0, 2)) {
     try {
+      let items = [];
       const d = await api('search', { part: 'snippet', q: t, order: 'date', type: 'video', publishedAfter: publishedAfter, maxResults: '4' });
-      for (const it of (d.items || [])) addSnippet(it.snippet, it.id && it.id.videoId, t);
+      items = (d.items || []);
+      /* за сутки тишина (бывает у редких тем) → смотрим за неделю, чтобы тема не осталась пустой */
+      if (!items.length) {
+        const pa7 = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
+        const d2 = await api('search', { part: 'snippet', q: t, order: 'date', type: 'video', publishedAfter: pa7, maxResults: '4' });
+        items = (d2.items || []);
+        if (items.length) notes.push({ k: 'info', t: 'YouTube: по теме «' + t + '» за сутки новых видео нет — показаны за неделю.' });
+        else notes.push({ k: 'info', t: 'YouTube: по теме «' + t + '» за неделю видео не нашлось.' });
+      }
+      for (const it of items) addSnippet(it.snippet, it.id && it.id.videoId, t);
     } catch (e) { errors.push('поиск «' + t + '»: ' + errText(e)); }
   }
   const ids = Array.from(vids.keys()).slice(0, 30);
@@ -1966,8 +2124,9 @@ async function collectYouTube() {
     });
   }
   if (!out.length && errors.length) throw new Error(errors[0]);
-  if (!out.length) throw new Error('YouTube не вернул видео — добавьте каналы или проверьте темы');
-  return { cards: out.slice(0, 16), errors: errors };
+  /* тем/каналов нет вовсе — подсказка; а если искали по темам и ничего нет — честные 0 карточек + пояснение выше */
+  if (!out.length && !S.topics.length && !S.channels.length) throw new Error('YouTube не вернул видео — добавьте каналы или проверьте темы');
+  return { cards: out.slice(0, 16), errors: errors, notes: notes };
 }
 
 /* ---------- Уровень 2: X / xAI Search ---------- */
@@ -2095,6 +2254,21 @@ async function collectReels() {
 }
 
 /* ---------- сбор по кнопке ---------- */
+/* Сводим заметки источников в короткие подсказки: русские темы без перевода и автоперевод. */
+function buildNotes(raw) {
+  const cyr = []; const tr = []; const info = []; const seen = new Set();
+  for (const n of (raw || [])) {
+    if (!n) continue;
+    if (n.k === 'cyr' && n.topic) { if (!seen.has('c:' + n.topic)) { seen.add('c:' + n.topic); cyr.push(n.topic); } }
+    else if (n.k === 'tr' && n.topic) { if (!seen.has('t:' + n.topic)) { seen.add('t:' + n.topic); tr.push(n); } }
+    else if (n.t) { if (!seen.has('i:' + n.t)) { seen.add('i:' + n.t); info.push({ k: 'info', t: String(n.t).slice(0, 240) }); } }
+  }
+  const out = [];
+  for (const topic of cyr) out.push({ k: 'cyr', t: 'Тема «' + topic + '» написана по-русски: GitHub, Hacker News и Hugging Face почти не ищут кириллицу, поэтому в них она пропущена. Напишите её по-английски (например, voice bots) или добавьте ключ OpenRouter — радар переведёт её сам.' });
+  for (const n of tr) out.push({ k: 'tr', t: 'Автоперевод темы: «' + n.topic + '» → «' + n.q + '».' });
+  for (const n of info) out.push(n);
+  return out;
+}
 function availableTasks() {
   const list = []; const skipped = [];
   if (S.sources.github) list.push({ key: 'github', label: 'GitHub', fn: collectGithub });
@@ -2128,15 +2302,30 @@ async function runCollect() {
   S.busy = true;
   setBusy(true, 'Собираю: ' + av.list.map(x => x.label).join(', ') + '…');
   ghRateAcc = null;
+  /* Русские темы для GitHub/HN/HF: если есть ключ OpenRouter — один раз переводим в английский запрос (кэш S.topicTr). */
+  if (av.list.some(x => x.key === 'github' || x.key === 'hn' || x.key === 'hf')) {
+    const needTr = S.topics.slice(0, 5).filter(t => CYR_RE.test(t) && !S.topicTr[t]);
+    if (needTr.length && keyOf('openrouter')) {
+      setBusy(true, 'Перевожу темы: ' + needTr.join(', ') + '…');
+      let got = 0;
+      for (const t of needTr) {
+        try { const tr = await translateTopic(t); if (tr) { S.topicTr[t] = tr; got++; } } catch (e) {}
+      }
+      if (got) jset(K.topictr, S.topicTr);
+      setBusy(true, 'Собираю: ' + av.list.map(x => x.label).join(', ') + '…');
+    }
+  }
   const t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
   const results = await Promise.all(av.list.map(async task => {
     try {
       const r = await task.fn();
-      return { key: task.key, ok: true, cards: (r && r.cards) || [], errors: (r && r.errors) || [] };
+      return { key: task.key, ok: true, cards: (r && r.cards) || [], errors: (r && r.errors) || [], notes: (r && r.notes) || [] };
     } catch (e) {
-      return { key: task.key, ok: false, cards: [], errors: [errText(e)], error: errText(e) };
+      return { key: task.key, ok: false, cards: [], errors: [errText(e)], error: errText(e), notes: [] };
     }
   }));
+  const rawNotes = [];
+  for (const r of results) for (const n of (r.notes || [])) rawNotes.push(n);
   const prev = baseCards();
   const newCards = []; const rep = {}; const failed = [];
   for (const r of results) {
@@ -2160,6 +2349,7 @@ async function runCollect() {
   }
   S.meta.sources = rep;
   S.meta.skipped = av.skipped;
+  S.meta.notes = buildNotes(rawNotes);
   S.meta.lastError = anyOk ? null : (rep[failed[0]] ? rep[failed[0]].error : 'сеть недоступна');
   S.meta.durationMs = Math.round(((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now()) - t0);
   lastRate = ghRateAcc;
@@ -3387,6 +3577,7 @@ function saveAll() {
   jset(K.topics, S.topics); jset(K.repos, S.repos); jset(K.orgs, S.orgs); jset(K.sources, S.sources);
   jset(K.channels, S.channels); jset(K.ghf, S.ghf); jset(K.keys, S.keys); jset(K.saved, S.saved);
   jset(K.hidden, S.hidden); jset(K.summaries, S.summaries); jset(K.readmes, S.readmes);
+  jset(K.topictr, S.topicTr);
 }
 
 /* ---------- темы / репозитории / авторы / каналы ---------- */
@@ -3506,34 +3697,106 @@ function renderSettings() {
 }
 
 /* ---------- ключи ---------- */
+/* Модели OpenRouter: встроенный список работает без сети (пока не нажата «Загрузить модели»).
+   p/c — цена за 1M токенов (вход/выход), ctx — контекст в токенах. */
 const MODEL_OPTIONS = [
-  ['nvidia/nemotron-3.5-lightning:free', 'NVIDIA Nemotron 3.5 Lightning — бесплатно'],
-  ['google/gemma-4-31b-it:free', 'Google Gemma 4 31B — бесплатно'],
-  ['nvidia/nemotron-3-ultra-550b-a55b:free', 'NVIDIA Nemotron 3 Ultra 550B — бесплатно'],
-  ['openrouter/free', 'Free Models Router — бесплатно'],
-  ['qwen/qwen4-35b-a3b', 'Qwen4 35B A3B — дёшево'],
-  ['openai/gpt-4o-mini', 'OpenAI GPT-4o mini — дёшево, надёжный JSON'],
-  ['deepseek/deepseek-v4.1-flash-1214', 'DeepSeek V4.1 Flash — дёшево'],
-  ['openai/gpt-oss-20b', 'gpt-oss-20b — дёшево'],
-  ['z-ai/glm-5.3:free', 'Z.ai GLM 5.3 — бесплатно (часто занята)']
+  { id: 'nvidia/nemotron-3.5-lightning:free', name: 'NVIDIA: Nemotron 3.5 Lightning (free)', p: 0, c: 0, ctx: 1000000 },
+  { id: 'google/gemma-4-31b-it:free', name: 'Google: Gemma 4 31B (free)', p: 0, c: 0, ctx: 262144 },
+  { id: 'nvidia/nemotron-3-ultra-550b-a55b:free', name: 'NVIDIA: Nemotron 3 Ultra (free)', p: 0, c: 0, ctx: 1000000 },
+  { id: 'openrouter/free', name: 'Free Models Router', p: 0, c: 0, ctx: 200000 },
+  { id: 'qwen/qwen4-35b-a3b', name: 'Qwen: Qwen4 35B A3B', p: 0.02, c: 0.15, ctx: 1048576 },
+  { id: 'openai/gpt-oss-20b', name: 'OpenAI: gpt-oss-20b', p: 0.03, c: 0.13, ctx: 131072 },
+  { id: 'openai/gpt-4o-mini', name: 'OpenAI: GPT-4o-mini', p: 0.15, c: 0.6, ctx: 128000 },
+  { id: 'deepseek/deepseek-v4.1-flash-1214', name: 'DeepSeek: DeepSeek V4.1 Flash 1214', p: 0.15, c: 0.6, ctx: 1048576 },
+  { id: 'deepseek/deepseek-chat', name: 'DeepSeek: DeepSeek V3', p: 0.2574, c: 1.0287, ctx: 163840 },
+  { id: 'google/gemini-3.8-flash', name: 'Google: Gemini 3.8 Flash', p: 1.65, c: 8.25, ctx: 1048576 },
+  { id: 'openai/gpt-6.2-sol', name: 'OpenAI: GPT-6.2 Sol', p: 2, c: 10, ctx: 1050000 },
+  { id: 'z-ai/glm-5.3:free', name: 'Z.ai: GLM 5.3 (free)', p: 0, c: 0, ctx: 1048576 }
 ];
-function fillModelSelect(list) {
-  const sel = $('#modelSel'); if (!sel) return;
+const modelUi = { q: '', sort: 'price-asc', freeOnly: false };
+
+function modelsAll() { return (S.models && S.models.length) ? S.models : MODEL_OPTIONS; }
+function modelIsFree(m) { return !!m && m.p === 0 && m.c === 0; }
+function fmtPerM(v) {
+  v = Number(v) || 0;
+  if (v <= 0) return '0';
+  if (v >= 1) { const r = Math.round(v * 100) / 100; return (Math.abs(r - Math.round(r)) < 1e-9) ? String(Math.round(r)) : r.toFixed(2).replace(/0+$/, '').replace(/\.$/, ''); }
+  if (v >= 0.1) return v.toFixed(2);
+  if (v >= 0.001) return v.toFixed(3).replace(/0+$/, '').replace(/\.$/, '');
+  return v.toFixed(6).replace(/0+$/, '').replace(/\.$/, '');
+}
+function modelPriceLabel(m) {
+  if (!m) return '';
+  if (m.p == null || m.c == null) return 'цена по запросу';
+  if (modelIsFree(m)) return 'FREE';
+  return '$' + fmtPerM(m.p) + '/$' + fmtPerM(m.c) + ' за 1M';
+}
+function modelCtxLabel(m) {
+  const n = Number(m && m.ctx) || 0; if (!n) return '';
+  if (n >= 1000000) return (Math.round(n / 100000) / 10).toFixed(1).replace('.', ',') + 'M контекст';
+  return Math.round(n / 1000) + 'K контекст';
+}
+function modelMatches(m, q) {
+  if (!q) return true;
+  const hay = (String(m.id) + ' ' + String(m.name || '')).toLowerCase();
+  return q.toLowerCase().split(/\s+/).filter(Boolean).every(w => hay.includes(w));
+}
+function sortModels(list) {
+  const out = list.slice();
+  const byName = (a, b) => String(a.name || a.id).localeCompare(String(b.name || b.id), 'en', { sensitivity: 'base' });
+  const lo = v => (v == null ? Infinity : v); const hi = v => (v == null ? -Infinity : v);
+  if (modelUi.sort === 'price-desc') out.sort((a, b) => (hi(b.p) - hi(a.p)) || (hi(b.c) - hi(a.c)) || byName(a, b));
+  else if (modelUi.sort === 'name') out.sort((a, b) => byName(a, b) || String(a.id).localeCompare(String(b.id)));
+  else out.sort((a, b) => (lo(a.p) - lo(b.p)) || (lo(a.c) - lo(b.c)) || byName(a, b));
+  return out;
+}
+function currentModelObj() {
   const cur = modelOf();
-  const opts = (list || MODEL_OPTIONS).slice();
-  let hasCur = opts.some(o => o[0] === cur);
+  return modelsAll().find(x => x.id === cur) || { id: cur, name: cur, p: null, c: null, ctx: 0 };
+}
+function renderModelPicked() {
+  const p = $('#modelPicked'); if (!p) return;
+  const cur = modelOf(); const obj = currentModelObj();
+  const q = modelUi.q.trim();
+  const shown = modelMatches(obj, q) && (!modelUi.freeOnly || modelIsFree(obj));
+  const hidden = !!(q || modelUi.freeOnly) && !shown;
+  const price = obj.p == null ? '' : (' · ' + modelPriceLabel(obj));
+  p.innerHTML = 'Выбрана: <b>' + esc(cur) + '</b>' + esc(price) + (hidden ? ' <span class="mp-hide">· сейчас скрыта поиском/фильтром</span>' : '') +
+    ((q || modelUi.freeOnly) ? ' <button type="button" class="link-btn" data-mreset="1">сбросить фильтр</button>' : '');
+}
+/* Перерисовывает селект из ВСЕХ моделей с учётом поиска/сортировки/«только бесплатные».
+   Выбранная модель не меняется никогда: если она не попала в фильтр — она всё равно остаётся первой строкой. */
+function fillModelSelect() {
+  const sel = $('#modelSel'); if (!sel) return;
+  const cur = modelOf(); const all = modelsAll();
+  const q = modelUi.q.trim();
+  let list = all.filter(m => modelMatches(m, q) && (!modelUi.freeOnly || modelIsFree(m)));
+  list = sortModels(list);
+  const inList = list.some(m => m.id === cur);
+  const curObj = currentModelObj();
+  const optText = (m, star) => (star ? '⭐ ' : '') + (m.name || m.id) + ' · ' + modelPriceLabel(m);
   let html = '';
-  if (!hasCur) html += `<option value="${esc(cur)}">${esc(cur)} — текущая</option>`;
-  html += opts.map(o => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('');
-  html += '<option value="__custom__">Другая модель…</option>';
-  sel.innerHTML = html; sel.value = cur;
+  if (!inList && cur !== '__custom__') html += `<option value="${esc(cur)}">${esc(optText(curObj, true) + ' — выбрана')}</option>`;
+  html += list.map(m => `<option value="${esc(m.id)}">${esc(optText(m, m.id === cur))}</option>`).join('');
+  html += '<option value="__custom__">✏️ Другая модель — ввести id вручную…</option>';
+  sel.innerHTML = html;
+  sel.value = cur;
   syncModelCustom();
+  renderModelPicked();
+  const cnt = $('#modelCount');
+  if (cnt) {
+    const live = !!(S.models && S.models.length);
+    const freeN = list.filter(modelIsFree).length;
+    cnt.textContent = 'Показано ' + list.length + ' из ' + all.length + ' · бесплатных: ' + freeN + ' · ' +
+      (live ? 'все текстовые модели OpenRouter, цены за 1M токенов (вход/выход)' : 'встроенный список — нажмите «Загрузить модели», чтобы получить все модели OpenRouter с ценами');
+  }
+  $$('.mseg-btn').forEach(b => b.setAttribute('aria-pressed', b.dataset.msort === modelUi.sort ? 'true' : 'false'));
 }
 function syncModelCustom() {
   const sel = $('#modelSel'), inp = $('#modelCustom'); if (!sel || !inp) return;
   if (sel.value === '__custom__') {
     inp.hidden = false;
-    inp.value = (S.keys.model && !MODEL_OPTIONS.some(o => o[0] === S.keys.model)) ? S.keys.model : '';
+    inp.value = (S.keys.model && !modelsAll().some(x => x.id === S.keys.model)) ? S.keys.model : '';
   } else inp.hidden = true;
 }
 function syncKeyInputs() {
@@ -3567,27 +3830,35 @@ function clearAllKeys() {
 }
 async function loadOrModels() {
   const msgEl = $('#top5Msg'); const btn = $('#loadModelsBtn');
-  setMsg(msgEl, 'Загружаю список моделей OpenRouter…', '');
+  setMsg(msgEl, 'Загружаю полный список моделей OpenRouter…', '');
   if (btn) btn.disabled = true;
   try {
-    const r = await apiFetch('https://openrouter.ai/api/v1/models', {}, { timeout: 15000 });
+    const r = await apiFetch('https://openrouter.ai/api/v1/models', {}, { timeout: 20000 });
     if (!r.ok) throw new Error('OpenRouter ответил ' + r.status);
     const d = await r.json();
     const ms = (d && Array.isArray(d.data)) ? d.data : [];
-    const priceOf = m => { const p = m.pricing || {}; return { p: Number(p.prompt) || 0, req: Number(p.request) || 0 }; };
     const chatOk = m => { const a = m.architecture || {}; const outs = a.output_modalities || (a.modality ? String(a.modality).split('->').pop().split('+') : ['text']); return Array.isArray(outs) && outs.includes('text') && !outs.includes('audio'); };
-    const free = ms.filter(m => chatOk(m) && priceOf(m).req === 0 && (String(m.id).endsWith(':free') || priceOf(m).p === 0)).slice(0, 25);
-    const cheap = ms.filter(m => chatOk(m) && priceOf(m).req === 0 && priceOf(m).p > 0).sort((a, b) => priceOf(a).p - priceOf(b).p).slice(0, 15);
-    const opts = [];
-    const seen = new Set();
-    for (const m of free) { if (seen.has(m.id)) continue; seen.add(m.id); opts.push([m.id, (m.name || m.id) + ' — бесплатно']); }
-    for (const m of cheap) { if (seen.has(m.id)) continue; seen.add(m.id); opts.push([m.id, (m.name || m.id) + ' — $' + (priceOf(m).p * 1000000).toFixed(2).replace('.', ',') + '/M']); }
-    if (!opts.length) throw new Error('список моделей пуст');
-    if (!opts.some(o => o[0] === modelOf())) opts.unshift([modelOf(), modelOf() + ' — текущая']);
-    fillModelSelect(opts);
-    setMsg(msgEl, 'Загружено ' + opts.length + ' моделей — выберите подходящую в списке выше.', 'ok');
-    toast('Список моделей OpenRouter обновлён');
-    return { ok: true, count: opts.length };
+    /* цена за токен → за 1M токенов; отрицательная (−1) = динамическая, храним null («цена по запросу») */
+    const perM = x => { const v = Number(x); if (!isFinite(v)) return null; if (v < 0) return null; return Math.round(v * 1000000 * 100000) / 100000; };
+    const list = []; const seen = new Set();
+    for (const m of ms) {
+      if (!m || !m.id || seen.has(m.id) || !chatOk(m)) continue;
+      seen.add(m.id);
+      const pr = m.pricing || {};
+      list.push({
+        id: String(m.id).slice(0, 120), name: String(m.name || m.id).slice(0, 110),
+        p: perM(pr.prompt), c: perM(pr.completion),
+        ctx: Number(m.context_length || (m.top_provider && m.top_provider.context_length)) || 0
+      });
+    }
+    if (!list.length) throw new Error('список моделей пуст');
+    S.models = list; S.modelsAt = Date.now();
+    try { jset(K.models, { at: S.modelsAt, list: list }); } catch (e) {}
+    fillModelSelect();
+    const freeN = list.filter(modelIsFree).length;
+    setMsg(msgEl, 'Загружено ' + list.length + ' моделей OpenRouter (' + freeN + ' бесплатных) — ищите по названию, сортируйте по цене или имени и выбирайте в списке выше.', 'ok');
+    toast('Список моделей OpenRouter обновлён: ' + list.length);
+    return { ok: true, count: list.length, free: freeN };
   } catch (e) {
     setMsg(msgEl, 'Не удалось загрузить модели: ' + errText(e) + '. Остался встроенный список — он рабочий.', 'warn');
     return { ok: false, error: errText(e) };
@@ -3678,7 +3949,7 @@ function openSheet(name) {
   if (activeSheet) closeSheet(true);
   if (name === 'settings') renderSettings();
   if (name === 'search' && typeof renderSearchSheet === 'function') renderSearchSheet();
-  if (name === 'keys') updateKeyStatuses();
+  if (name === 'keys') { updateKeyStatuses(); fillModelSelect(); }
   const scrim = $('#scrim');
   scrim.hidden = false; sh.hidden = false;
   document.body.classList.add('has-sheet');
@@ -3854,10 +4125,23 @@ function bindEvents() {
     });
     const modelSel = $('#modelSel'); const modelCustom = $('#modelCustom');
     if (modelSel) modelSel.addEventListener('change', () => {
-      if (modelSel.value === '__custom__') { syncModelCustom(); const mi = $('#modelCustom'); if (mi) mi.focus(); }
-      else { S.keys.model = modelSel.value; if (modelCustom) modelCustom.hidden = true; saveKeysSoon(); updateKeyStatuses(); }
+      if (modelSel.value === '__custom__') { syncModelCustom(); const mi = $('#modelCustom'); if (mi) mi.focus(); return; }
+      S.keys.model = modelSel.value;
+      if (modelCustom) modelCustom.hidden = true;
+      jset(K.keys, S.keys);           /* сохраняем сразу: выбор переживёт перезагрузку */
+      updateKeyStatuses(); fillModelSelect();
     });
-    if (modelCustom) modelCustom.addEventListener('input', () => { const v = modelCustom.value.trim(); S.keys.model = v || DEF_KEYS.model; saveKeysSoon(); });
+    if (modelCustom) modelCustom.addEventListener('input', () => { const v = modelCustom.value.trim(); S.keys.model = v || DEF_KEYS.model; saveKeysSoon(); renderModelPicked(); });
+    const modelSearch = $('#modelSearch');
+    if (modelSearch) modelSearch.addEventListener('input', () => { modelUi.q = modelSearch.value || ''; fillModelSelect(); });
+    const modelFree = $('#modelFreeOnly');
+    if (modelFree) modelFree.addEventListener('change', () => { modelUi.freeOnly = !!modelFree.checked; fillModelSelect(); });
+    keysSheet.addEventListener('click', ev => {
+      const sb = ev.target.closest('.mseg-btn');
+      if (sb && sb.dataset.msort) { modelUi.sort = sb.dataset.msort; fillModelSelect(); return; }
+      const rs = ev.target.closest('[data-mreset]');
+      if (rs) { modelUi.q = ''; modelUi.freeOnly = false; const ms = $('#modelSearch'); if (ms) ms.value = ''; const mf = $('#modelFreeOnly'); if (mf) mf.checked = false; fillModelSelect(); }
+    });
   }
   const loadBtn = $('#loadModelsBtn'); if (loadBtn) loadBtn.addEventListener('click', loadOrModels);
   const top5Btn = $('#top5Btn'); if (top5Btn) top5Btn.addEventListener('click', translateTop5);

@@ -3,7 +3,7 @@
    Любые внешние запросы (api.github.com, hn.algolia.com, huggingface.co, openrouter.ai,
    googleapis.com, api.x.ai, api.telegram.org, scrapecreators и прочие) — строго network-only:
    service worker их не перехватывает и не кэширует. */
-var CACHE = 'my-mini-radar-v3';
+var CACHE = 'my-mini-radar-v4';
 var ASSETS = [
   './',
   './index.html',
