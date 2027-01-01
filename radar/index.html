@@ -2385,14 +2385,24 @@ function cyrShare(t) {
 }
 /* Ответ модели пригоден? Пустой текст, утёкшие в content «размышления», не русский текст (когда просили по-русски) и (для JSON-режима) неразбираемый JSON — брак. */
 function orAcceptable(d, opts) {
-  const msg = d && d.choices && d.choices[0] && d.choices[0].message;
+  const ch0 = d && d.choices && d.choices[0];
+  const msg = ch0 && ch0.message;
   const txt = msg && msg.content;
   if (!isStr(txt) || !txt.trim()) return null;
   if (looksLikeLeakedReasoning(txt)) return null;
   if (looksLikePromptEcho(txt)) return null;
+  /* ответ обрезан по max_tokens: у reasoning-моделей (напр. Anthropic через OpenRouter) «размышления» съедают бюджет,
+     и JSON/текст приходит недописанным — это брак, повторяем с reasoning.enabled=false */
+  if (ch0 && ch0.finish_reason === 'length') return null;
   /* просили по-русски (выжимка, README, пост), а пришла английская «каша» / обрывки мыслей — брак, будет повтор с reasoning.enabled=false */
   if (opts && opts.lang === 'ru' && String(txt).trim().length > 70 && cyrShare(txt) < 0.3) return null;
-  if (opts && opts.json && !extractJsonValues(txt).length) return null;
+  if (opts && opts.json) {
+    const vals = extractJsonValues(txt);
+    if (!vals.length) return null;
+    /* обрезанный массив мог «спастись» парой целых объектов внутри — для array-режима нужен именно массив, для object — объект */
+    if (opts.jsonKind === 'array' && !pickJsonArray(vals)) return null;
+    if (opts.jsonKind === 'object' && !pickJsonObject(vals)) return null;
+  }
   return String(txt);
 }
 function orCleanOut(txt, opts) {
@@ -3243,7 +3253,7 @@ async function orJsonChat(system, user, opts, kind) {
   for (let attempt = 0; attempt < 2; attempt++) {
     const sys = attempt === 0 ? system : (system + '\n\nВАЖНО: предыдущий ответ не удалось разобрать как JSON. Верни ТОЛЬКО валидный JSON — без markdown, без пояснений и без текста до или после.');
     let raw;
-    try { raw = await orChat([{ role: 'system', content: sys }, { role: 'user', content: user }], Object.assign({}, opts, { raw: true, json: true })); }
+    try { raw = await orChat([{ role: 'system', content: sys }, { role: 'user', content: user }], Object.assign({}, opts, { raw: true, json: true, jsonKind: kind })); }
     catch (e) { if (attempt === 1) throw e; continue; }
     const vals = extractJsonValues(raw);
     const val = kind === 'object' ? pickJsonObject(vals) : pickJsonArray(vals);
