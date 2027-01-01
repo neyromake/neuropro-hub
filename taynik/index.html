@@ -626,20 +626,6 @@ body::before{
       iconHelp: !(g.iconHelp === false || g.iconHelp === 0 || g.iconHelp === 'false')
     };
   }
-  function formatOpensDay(iso) {
-    if (!iso) return '';
-    var d = new Date(iso);
-    if (isNaN(d.getTime())) return '';
-    try {
-      var parts = new Intl.DateTimeFormat('ru-RU', {
-        timeZone: 'Europe/Minsk', day: 'numeric', month: 'long'
-      }).formatToParts(d);
-      var o = {}, i;
-      for (i = 0; i < parts.length; i++) o[parts[i].type] = parts[i].value;
-      if (!o.day || !o.month) return '';
-      return o.day + ' ' + o.month;
-    } catch (e) { return ''; }
-  }
   function rewardOf(slot, rec) {
     if (slot.reward) {
       var rr = slot.reward;
@@ -1151,8 +1137,14 @@ body::before{
         return;
       }
       if (e === 'not_open_yet') {
-        var day = formatOpensDay(data.opensAt) || formatOpensDay(slot.date ? (slot.date + 'T12:00:00+03:00') : '');
-        fail(day ? ('Конверт ещё запечатан — кодовое слово объявим на эфире ' + day + '.') : 'Конверт ещё запечатан — кодовое слово объявим на эфире.', true);
+        /* Замок ещё висит: та же тёплая модалка «Секрет ещё запечатан», что и у слотов 03–06.
+           Строку ошибки под полем не оставляем — только мягкое дрожание карточки. */
+        clearErr();
+        card.classList.remove('shake');
+        void card.offsetWidth;
+        card.classList.add('shake');
+        setTimeout(function () { card.classList.remove('shake'); }, 480);
+        openSoonModal(slot);
         return;
       }
       if (e === 'too_many_attempts') {
@@ -1340,7 +1332,7 @@ body::before{
     var closeBtn = h('button', { 'class': 'm-close', type: 'button', 'aria-label': 'Закрыть', text: '×' });
     closeBtn.addEventListener('click', closeModal);
     modalCard.appendChild(closeBtn);
-    var title = (slot.title && slot.title !== 'Скоро') ? slot.title : (slot.modalTitle || 'Секрет ещё запечатан');
+    var title = slot.modalTitle || ((slot.title && slot.title !== 'Скоро') ? slot.title : 'Секрет ещё запечатан');
     modalCard.appendChild(h('div', { 'class': 'm-top' },
       h('div', { 'class': 'm-medal m-medal-lock', html: sealSvg('lock'), 'aria-hidden': 'true' }),
       h('p', { 'class': 'm-kicker', text: 'Пока запечатано' }),
